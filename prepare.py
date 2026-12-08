@@ -14,8 +14,8 @@ for p in [36,37,38,81,82,83,84,119,120,182,183,184]:
 exams=json.loads((dist/'content/exams.json').read_text(encoding='utf-8-sig'))
 audio=json.loads((dist/'content/audio.json').read_text(encoding='utf-8-sig'))
 (dist/'content/bundle.js').write_text('window.EXAMS='+json.dumps(exams,ensure_ascii=False)+';\nwindow.AUDIO='+json.dumps(audio,ensure_ascii=False)+';\n',encoding='utf-8')
-files=[str(p.relative_to(dist)).replace('\\','/') for p in dist.rglob('*') if p.is_file() and p.name!='sw.js']
-cache="stochastic-b5-v2.0.0"
+files=[p.relative_to(dist).as_posix() for p in dist.rglob('*') if p.is_file() and p.name!='sw.js' and 'downloads' not in p.relative_to(dist).parts]
+cache="stochastic-b5-v2.1.0"
 (dist/'sw.js').write_text('''const CACHE='''+json.dumps(cache)+''';
 const FILES='''+json.dumps(['./']+files,ensure_ascii=False)+''';
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));

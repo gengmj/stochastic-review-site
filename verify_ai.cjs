@@ -1,0 +1,22 @@
+const {chromium}=require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
+const assert=require('node:assert/strict');
+(async()=>{const browser=await chromium.launch({headless:true,channel:'msedge'});try{
+const page=await browser.newPage({viewport:{width:390,height:844}});
+await page.goto(process.env.REVIEW_URL);await page.locator('#ai-settings-btn').click();
+assert.equal(await page.locator('#ai-provider').inputValue(),'deepseek');
+await page.locator('#ai-key').fill('dummy-key');await page.locator('#ai-provider').selectOption('siliconflow');
+assert.equal(await page.locator('#ai-key').inputValue(),'');assert.equal(await page.locator('#ai-url').inputValue(),'https://api.siliconflow.cn/v1');
+await page.locator('#ai-key').fill('model-list-test');let reads=0;
+await page.route('https://api.siliconflow.cn/v1/models',r=>{reads++;return r.fulfill({json:{data:[{id:'mock-a'},{id:'mock-b'}]}});});
+assert.equal(reads,0);await page.locator('#ai-models-fetch').click();await page.getByText('已读取 2 个模型',{exact:false}).waitFor();
+await page.locator('#ai-model-preset').selectOption('mock-b');assert.equal(await page.locator('#ai-model').inputValue(),'mock-b');
+await page.locator('#ai-provider').selectOption('openai');assert.equal(await page.locator('#ai-key').inputValue(),'');
+await page.locator('#ai-key').fill('not-a-real-key');await page.locator('#ai-config [type=submit]').click();
+await page.locator('[data-node="moments"]').click();await page.locator('#toggle-ai').click();
+let sent;await page.route('https://api.openai.com/v1/chat/completions',r=>{sent=r.request().postDataJSON();return r.fulfill({json:{choices:[{message:{content:'模型选择模拟通过'}}]}});});
+await page.locator('#ai-question').fill('怎么求期望');await page.locator('#ai-send').click();await page.getByText('模型选择模拟通过',{exact:false}).waitFor();
+assert.equal(sent.model,'gpt-5-mini');assert.equal(sent.max_completion_tokens,4000);assert.ok(!('max_tokens'in sent));
+await page.locator('#ai-settings-btn').click();await page.locator('#ai-url').fill('https://example.test/v1');assert.equal(await page.locator('#ai-key').inputValue(),'');assert.equal(await page.locator('#ai-provider').inputValue(),'custom');
+await page.screenshot({path:'verification/reference-v2/ai-selection-mobile.png',fullPage:true});
+assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);console.log('AI provider/model choices, explicit model fetch, key separation and mocked request passed.');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
