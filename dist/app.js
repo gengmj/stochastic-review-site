@@ -69,7 +69,7 @@ function renderPapers(){
 }
 function fitPapers(){let stage=$('#paper-stage');if(!stage)return;let visible=$$('.paper-unit').filter(p=>!p.hidden);let available=stage.clientWidth-46,zoom=Math.max(.18,Math.min(.9,(available-(visible.length-1)*23)/(visible.length*176*96/25.4)));$$('.paper-unit').forEach(p=>p.style.setProperty('--zoom',zoom));}
 function checkOverflow(){let out=[];$$('.paper').forEach(p=>{let side=Number(p.id.slice(-1)),content=p.querySelector('.paper-content'),cr=content.getBoundingClientRect(),zoom=p.getBoundingClientRect().width/(176*96/25.4);if(!zoom)return;let max=0,bad=[];p.querySelectorAll('.paper-block').forEach(b=>{let r=b.getBoundingClientRect(),horizontal=r.right>cr.right+1,vertical=r.bottom>cr.bottom+1; // 同时检查公式/长行子元素的实际边界
- let formulaBad=[...b.querySelectorAll('.katex-html')].some(k=>k.getBoundingClientRect().right>cr.right+1);
+ let formulaBad=[...b.querySelectorAll('.katex-html')].some(k=>k.getBoundingClientRect().right>Math.min(cr.right,r.right)+1);
  if(horizontal||vertical||formulaBad)bad.push(b.dataset.block);let col=Math.max(0,Math.round((r.left-cr.left)/(cr.width/state.settings.columns)));let colHeight=cr.height;max=Math.max(max,col*colHeight+r.bottom-cr.top);});
  let ratio=content.querySelector('.paper-block')?Math.max(1,Math.round(max/(cr.height*state.settings.columns)*100)):0;
  if(bad.length)out.push({side,ids:bad});let info=$('#paper-info-'+side);if(info){info.classList.toggle('overflow',!!bad.length);info.querySelector('.usage').textContent=bad.length?`${bad.length} 项越界，请调整`:`约 ${Math.min(100,ratio)}% 已使用`;info.querySelector('.meter i').style.width=(bad.length?100:Math.min(100,ratio))+'%';}p.dataset.overflow=bad.length?'true':'false';});return out;}
