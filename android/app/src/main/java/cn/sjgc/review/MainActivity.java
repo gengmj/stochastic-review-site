@@ -195,7 +195,7 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy(){if(chooser!=null)chooser.onReceiveValue(null);web.removeJavascriptInterface("AndroidBridge");web.destroy();io.shutdown();super.onDestroy();}
 
     public final class Bridge {
-        @JavascriptInterface public String version(){return "1.0.0";}
+        @JavascriptInterface public String version(){return BuildFlags.VERSION_NAME;}
         @JavascriptInterface public void printB5(){if(trustedPage)MainActivity.this.printB5();}
         @JavascriptInterface public void openAsset(String url){if(trustedPage)MainActivity.this.openAsset(url);}
         @JavascriptInterface public void openLink(String url){if(trustedPage)openExternal(url);}

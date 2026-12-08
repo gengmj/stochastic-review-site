@@ -4,7 +4,7 @@ SDK/JDK paths can be supplied by ANDROID_HOME/JAVA_HOME. Signing material lives
 outside the repository and is reused for upgrade compatibility. Never publish it.
 """
 from pathlib import Path
-import argparse, json, os, secrets, shutil, subprocess, zipfile
+import argparse, json, os, secrets, shutil, subprocess, zipfile, xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SDK = Path(os.environ.get('ANDROID_HOME', 'F:/sjgc/.study/android-sdk'))
@@ -47,12 +47,13 @@ if not keystore.exists():
          '-dname', 'CN=Stochastic Review, OU=Personal Study, O=Study Tools, C=CN'], env=env)
 
 source = ROOT/'android/app/src/main'
+version = ET.parse(source/'AndroidManifest.xml').getroot().get('{http://schemas.android.com/apk/res/android}versionName')
 run([BT/'aapt2.exe', 'compile', '--dir', source/'res', '-o', BUILD/'resources.zip'])
 run([BT/'aapt2.exe', 'link', '-I', PLATFORM, '--manifest', source/'AndroidManifest.xml',
      '-o', BUILD/'base.apk', '--java', BUILD/'generated', BUILD/'resources.zip'])
 flags = BUILD/'generated/cn/sjgc/review/BuildFlags.java'
 flags.parent.mkdir(parents=True, exist_ok=True)
-flags.write_text('package cn.sjgc.review; final class BuildFlags { static final boolean DEBUG = '+str(args.qa).lower()+'; }', encoding='utf-8')
+flags.write_text('package cn.sjgc.review; final class BuildFlags { static final boolean DEBUG = '+str(args.qa).lower()+'; static final String VERSION_NAME = '+json.dumps(version)+'; }', encoding='utf-8')
 java_files = sorted((source/'java').rglob('*.java')) + sorted((BUILD/'generated').rglob('*.java'))
 run([JAVA/'javac.exe', '--release', '11', '-encoding', 'UTF-8', '-classpath', PLATFORM,
      '-d', BUILD/'classes', *java_files])
@@ -73,7 +74,7 @@ with zipfile.ZipFile(BUILD/'unsigned.apk', 'a', zipfile.ZIP_DEFLATED, compressle
         apk.write(path, 'assets/site/'+rel.as_posix())
         assets.append(rel.as_posix())
 run([BT/'zipalign.exe', '-f', '4', BUILD/'unsigned.apk', BUILD/'aligned.apk'])
-output=BUILD/('stochastic-review-qa.apk' if args.qa else 'stochastic-review-1.0.0.apk')
+output=BUILD/('stochastic-review-qa.apk' if args.qa else 'stochastic-review-'+version+'.apk')
 run([JAVA/'java.exe', '-jar', BT/'lib/apksigner.jar', 'sign', '--ks', keystore,
      '--ks-key-alias', 'study-release', '--ks-pass', 'env:STUDY_SIGN_PASS',
      '--key-pass', 'env:STUDY_SIGN_PASS', '--out', output, BUILD/'aligned.apk'], env=env)
