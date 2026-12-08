@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182539">
+  <title>随机过程 · 双面 B5 复习台</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="content/bundle.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<aside class="sidebar screen-only">
+  <a class="brand" href="#paper"><span class="brand-mark">∿</span><span>随机过程<small>REVIEW STUDIO</small></span></a>
+  <div class="sidebar-label">学习与整理</div>
+  <nav aria-label="主导航">
+    <button data-view="paper" class="nav-item active"><span>▤</span>双面 B5 编辑器<span class="nav-badge">2</span></button>
+    <button data-view="learn" class="nav-item"><span>◷</span>十小时学习路线</button>
+    <button data-view="graph" class="nav-item"><span>⌘</span>知识脉络</button>
+    <button data-view="exams" class="nav-item"><span>▧</span>真题与课后题</button>
+    <button data-view="audio" class="nav-item"><span>◉</span>讲题音频精华</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="paper-emblem"><i></i><i></i></div><strong>一张纸，正反两面</strong><p>B5 · 176 × 250 mm<br>内容由你选择，不自动填满</p><button class="text-btn light" id="help-btn">使用与打印说明</button></div>
+</aside>
+<div class="app-shell">
+  <header class="topbar screen-only"><div class="breadcrumb">随机过程及应用 <span>/</span> <b id="view-name">双面 B5 编辑器</b></div><div class="top-actions"><span id="save-state" class="save-state">已在本机保存</span><button class="btn" id="export-btn">备份方案</button><button class="btn primary" id="print-btn">打印 / 存为 PDF</button></div></header>
+  <main id="main"></main>
+</div>
+<dialog id="detail-dialog" aria-label="详情"><button class="dialog-close" aria-label="关闭">×</button><div id="detail-content"></div></dialog>
+<dialog id="edit-dialog" aria-label="编辑纸张内容"><button class="dialog-close" aria-label="关闭">×</button><div class="eyebrow">纸上内容</div><h2>编辑这一项</h2><form id="block-form"><label>标题<input id="edit-title" required maxlength="100"></label><label>知识点、公式或解题步骤<textarea id="edit-body" rows="10" required maxlength="16000" placeholder="支持 LaTeX，例如 $E[X]=2$。换行会保留。"></textarea></label><div class="edit-preview" id="edit-preview"></div><div class="form-row"><label>放在<select id="edit-side"><option value="0">正面</option><option value="1">反面</option></select></label><label>本项字号<select id="edit-size"><option value="0">跟随纸张</option><option value="8">8 pt</option><option value="9">9 pt</option><option value="10">10 pt</option><option value="11">11 pt</option><option value="12">12 pt</option></select></label></div><div class="dialog-actions"><button type="button" class="btn danger" id="delete-block">移除此项</button><button type="submit" class="btn primary">保存到纸上</button></div></form></dialog>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body></html>

@@ -1,0 +1,8 @@
+tmp-vendor/
+katex.tgz
+verification/
+node_modules/
+*.tgz
+*.zip
+*.tar
+site-id.txt
