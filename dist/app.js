@@ -134,8 +134,10 @@ $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){let r=d.
 $$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 window.addEventListener('resize',()=>{fitPapers();requestAnimationFrame(checkOverflow);});
 window.addEventListener('hashchange',()=>{let v=location.hash.slice(1);if(v!==view)setView(v);});
-window.addEventListener('beforeprint',()=>{if(view!=='paper'){view='paper';renderEditor();}});
-setView(location.hash.slice(1)||'paper');
-if(new URLSearchParams(location.search).get('preset')==='exam-core')showPreset();
+window.addEventListener('beforeprint',()=>{if(view!=='paper')setView('paper');});
+if(!document.body.classList.contains('reference-layout')){
+ setView(location.hash.slice(1)||'paper');
+ if(new URLSearchParams(location.search).get('preset')==='exam-core')showPreset();
+}
 if(saveError){$('#save-state').textContent='未载入旧方案，请检查备份';toast('原本机数据未载入；请先检查已有备份，避免覆盖');}
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});

@@ -3,32 +3,23 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#182539">
-  <title>随机过程 · 双面 B5 复习台</title>
+  <title>随机过程及应用 · 知识网络与应试复习系统</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="review.css">
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
   <script defer src="data.js"></script>
   <script defer src="content/bundle.js"></script>
   <script defer src="content/exam-core-b5.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="review.js"></script>
 </head>
-<body>
-<aside class="sidebar screen-only">
-  <a class="brand" href="#paper"><span class="brand-mark">∿</span><span>随机过程<small>REVIEW STUDIO</small></span></a>
-  <div class="sidebar-label">学习与整理</div>
-  <nav aria-label="主导航">
-    <button data-view="paper" class="nav-item active"><span>▤</span>双面 B5 编辑器<span class="nav-badge">2</span></button>
-    <button data-view="learn" class="nav-item"><span>◷</span>十小时学习路线</button>
-    <button data-view="graph" class="nav-item"><span>⌘</span>知识脉络</button>
-    <button data-view="exams" class="nav-item"><span>▧</span>真题与课后题</button>
-    <button data-view="audio" class="nav-item"><span>◉</span>讲题音频精华</button>
-  </nav>
-  <div class="sidebar-bottom"><div class="paper-emblem"><i></i><i></i></div><strong>一张纸，正反两面</strong><p>B5 · 176 × 250 mm<br>内容由你选择，不自动填满</p><button class="text-btn light" id="help-btn">使用与打印说明</button></div>
-</aside>
+<body class="reference-layout">
 <div class="app-shell">
-  <header class="topbar screen-only"><div class="breadcrumb">随机过程及应用 <span>/</span> <b id="view-name">双面 B5 编辑器</b></div><div class="top-actions"><span id="save-state" class="save-state">已在本机保存</span><button class="btn soft" id="preset-btn">真题重点预排版</button><button class="btn" id="export-btn">备份方案</button><button class="btn primary" id="print-btn">打印 / 存为 PDF</button></div></header>
+  <header class="review-top screen-only"><a href="#graph" class="review-brand"><b>∿</b><span>随机过程及应用<small>知识网络 · 真题驱动 · 一纸双面</small></span></a><nav class="review-nav" aria-label="主导航"><button data-view="sprint">考前重点突击</button><button data-view="graph">知识网络</button><button data-view="knowledge">知识点精读</button><button data-view="questions">题目驱动</button><button data-view="practice">练习与模考</button><button data-view="paper">双面 B5</button></nav><div class="review-tools"><div class="global-search-wrap"><input id="global-search" placeholder="搜索知识点 / 真题 / 习题…" aria-label="全局搜索"><div id="global-results" hidden></div></div><span id="review-progress">0 个已掌握</span><button class="btn" id="ai-settings-btn">AI 设置</button></div></header>
+  <div class="review-subbar screen-only"><span id="view-name">知识网络</span><div class="review-secondary"><button class="text-btn" data-view="learn">十小时课程</button><button class="text-btn" data-view="exams">作业原文与核对</button><button class="text-btn" data-view="audio">音频重点</button><button class="text-btn" id="help-btn">使用说明</button></div><div class="paper-top-actions"><span id="save-state" class="save-state">已在本机保存</span><button class="btn soft" id="preset-btn">真题重点预排版</button><button class="btn" id="export-btn">备份方案</button><button class="btn primary" id="print-btn">打印 / 存为 PDF</button></div></div>
   <main id="main"></main>
 </div>
 <dialog id="detail-dialog" aria-label="详情"><button class="dialog-close" aria-label="关闭">×</button><div id="detail-content"></div></dialog>
