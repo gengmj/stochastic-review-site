@@ -4,6 +4,12 @@
 
 ## 做一张双面 B5 复习纸
 
+直接点击顶部“真题重点预排版”，可载入依据两套真题与讲解音频排好的18项内容，仍可编辑、增减、换面。新方案使用10pt正文、双栏、6mm边距；完整原题继续在题库中查看。载入前会提示替换已有纸张，可撤销，且保留已掌握标记。
+
+预排版PDF：`dist/content/exam-core-b5.pdf`；可导入JSON：`dist/content/exam-core-b5.json`。内容生成源为 `make_exam_preset.py`，题型/音频出处记录于 `preset-sources.json`。
+
+维护预排版：先运行 `make_exam_preset.py`，再用 `render_preset.cjs` 从本地HTTP预览生成候选PDF并检查版面；用具有pypdf的Python运行 `finalize_preset.py` 输出精确B5文件。最后运行 `prepare.py` 更新离线清单，再运行一次 `finalize_preset.py` 把最新清单纳入离线包。验证记录位于 `verification/preset/`。
+
 1. 默认两面空白。选正面或反面，从左侧加入知识点、题型模板、第五章习题模板或音频重点。
 2. 点击纸上内容编辑；拖动排序，或用悬浮工具前移/后移/换面/删除。自定义内容支持 LaTeX。
 3. 调整分栏、字号、边距；发现越界先调整。用“备份方案”保留可编辑 JSON，“导入”恢复。

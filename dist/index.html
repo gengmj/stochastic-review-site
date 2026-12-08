@@ -11,6 +11,7 @@
   <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
   <script defer src="data.js"></script>
   <script defer src="content/bundle.js"></script>
+  <script defer src="content/exam-core-b5.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -27,7 +28,7 @@
   <div class="sidebar-bottom"><div class="paper-emblem"><i></i><i></i></div><strong>一张纸，正反两面</strong><p>B5 · 176 × 250 mm<br>内容由你选择，不自动填满</p><button class="text-btn light" id="help-btn">使用与打印说明</button></div>
 </aside>
 <div class="app-shell">
-  <header class="topbar screen-only"><div class="breadcrumb">随机过程及应用 <span>/</span> <b id="view-name">双面 B5 编辑器</b></div><div class="top-actions"><span id="save-state" class="save-state">已在本机保存</span><button class="btn" id="export-btn">备份方案</button><button class="btn primary" id="print-btn">打印 / 存为 PDF</button></div></header>
+  <header class="topbar screen-only"><div class="breadcrumb">随机过程及应用 <span>/</span> <b id="view-name">双面 B5 编辑器</b></div><div class="top-actions"><span id="save-state" class="save-state">已在本机保存</span><button class="btn soft" id="preset-btn">真题重点预排版</button><button class="btn" id="export-btn">备份方案</button><button class="btn primary" id="print-btn">打印 / 存为 PDF</button></div></header>
   <main id="main"></main>
 </div>
 <dialog id="detail-dialog" aria-label="详情"><button class="dialog-close" aria-label="关闭">×</button><div id="detail-content"></div></dialog>
