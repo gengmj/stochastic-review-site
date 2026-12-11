@@ -84,8 +84,19 @@ for item in bank['items']:
 for h in audio['highlights']:
     assert h['relatedQuestionIds'] == [i['questionId'] for i in bank['items'] if h['id'] in i['audioIds']], h['id']
     assert h['relatedQuestionIds'], h['id']
+sheet_guide = json.loads((dist/'content/sheet-guide.json').read_text(encoding='utf-8'))
+preset_b5 = json.loads((dist/'content/exam-core-b5.json').read_text(encoding='utf-8-sig'))
+flat_preset = [b for page in preset_b5['pages'] for b in page]
+assert len(sheet_guide['blocks']) == len(flat_preset) == 16
+for gb, pb in zip(sheet_guide['blocks'], flat_preset):
+    assert gb['blockId'] == pb['id'] and gb['title'] == pb['title'] and gb['body'] == pb['body'], gb['blockId']
+    assert len(gb['cases']) >= 2, gb['blockId']
+    for c in gb['cases']:
+        assert c['questionId'] in question_ids, (gb['blockId'], c['questionId'])
+        assert c['applySteps'] and c['finalAnswer'], (gb['blockId'], c['questionId'])
+assert (dist/'content/sheet-teaching-guide.md').read_bytes() == (root.parent/'output/随机过程_一页纸逐段对应真题教学.md').read_bytes()
 bundle = (dist/'content/bundle.js').read_text(encoding='utf-8')
-assert bundle == 'window.EXAMS='+json.dumps(exams, ensure_ascii=False)+';\nwindow.AUDIO='+json.dumps(audio, ensure_ascii=False)+';\nwindow.AUDIO_TRANSCRIPT='+json.dumps(transcript, ensure_ascii=False)+';\n'
+assert bundle == 'window.EXAMS='+json.dumps(exams, ensure_ascii=False)+';\nwindow.AUDIO='+json.dumps(audio, ensure_ascii=False)+';\nwindow.AUDIO_TRANSCRIPT='+json.dumps(transcript, ensure_ascii=False)+';\nwindow.SHEET_GUIDE='+json.dumps(sheet_guide, ensure_ascii=False)+';\n'
 guide = (dist/bank['guide']).read_bytes()
 assert guide == (root.parent/'output/随机过程_按录音重点题库.md').read_bytes()
 assert all(i['questionId'].encode('utf-8') in guide for i in bank['items'])
@@ -109,6 +120,7 @@ for name in files:
     check(name, dist/'index.html')
 assert 'content/exam-core-a4.pdf' in files and '.nojekyll' in files
 assert all('content/audio-transcript'+suffix in files for suffix in ('.json', '.md', '-raw.txt'))
+assert 'content/sheet-guide.json' in files and 'content/sheet-teaching-guide.md' in files
 assert not (dist/'downloads/stochastic-review-1.0.0.apk').exists()
 assert (dist/'downloads/stochastic-review-1.1.0.apk').is_file()
 assert not any('downloads/' in name for name in files)
@@ -125,6 +137,8 @@ result = dict(relativeAssetTargets=len(checked), brokenPaths=0, rootAbsolutePath
               bundleMatchesJson=True, standaloneGuideMatches=True,
               transcriptSections=len(transcript['sections']), transcriptSegments=len(raw),
               transcriptCoverage='00:00–39:18', rawMatchesSource=True, transcriptCopyMatches=True,
+              sheetBlocks=len(sheet_guide['blocks']), sheetCases=sheet_guide['caseCount'],
+              sheetUniqueQuestions=sheet_guide['uniqueQuestionCount'], sheetGuideCopyMatches=True,
               cacheEntries=len(files), offlineZipEntries=entries, zipBytes=archive.stat().st_size,
               zipMatchesDist=True, obsoleteApkRemoved=True)
 (root/'verification/static-audit.json').write_text(json.dumps(result, indent=2), encoding='utf-8')

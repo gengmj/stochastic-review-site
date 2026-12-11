@@ -4,11 +4,13 @@ import hashlib
 from PIL import Image
 from build_audio_bank import build as build_audio_bank
 from build_audio_transcript import build as build_audio_transcript
+from build_sheet_guide import build as build_sheet_guide
 
 root=Path(__file__).parent
 dist=root/'dist'
 build_audio_bank()
 transcript=build_audio_transcript()
+sheet_guide=build_sheet_guide()
 hw=dist/'content/homework'; hw.mkdir(parents=True,exist_ok=True)
 for p in [36,37,38,81,82,83,84,119,120,182,183,184]:
     source=Path(f'F:/sjgc/.study/textbook_pages/p{p}.png') if p<180 else Path(f'F:/sjgc/.study/chapter4_homework/page-{p}.png')
@@ -18,7 +20,7 @@ for p in [36,37,38,81,82,83,84,119,120,182,183,184]:
 
 exams=json.loads((dist/'content/exams.json').read_text(encoding='utf-8-sig'))
 audio=json.loads((dist/'content/audio.json').read_text(encoding='utf-8-sig'))
-(dist/'content/bundle.js').write_text('window.EXAMS='+json.dumps(exams,ensure_ascii=False)+';\nwindow.AUDIO='+json.dumps(audio,ensure_ascii=False)+';\nwindow.AUDIO_TRANSCRIPT='+json.dumps(transcript,ensure_ascii=False)+';\n',encoding='utf-8')
+(dist/'content/bundle.js').write_text('window.EXAMS='+json.dumps(exams,ensure_ascii=False)+';\nwindow.AUDIO='+json.dumps(audio,ensure_ascii=False)+';\nwindow.AUDIO_TRANSCRIPT='+json.dumps(transcript,ensure_ascii=False)+';\nwindow.SHEET_GUIDE='+json.dumps(sheet_guide,ensure_ascii=False)+';\n',encoding='utf-8')
 (dist/'content/b5-sources.js').write_text('window.B5_SOURCES='+json.dumps(json.loads((root/'preset-sources.json').read_text(encoding='utf-8-sig')),ensure_ascii=False)+';\n',encoding='utf-8')
 files=[p.relative_to(dist).as_posix() for p in dist.rglob('*') if p.is_file() and p.name!='sw.js' and 'downloads' not in p.relative_to(dist).parts]
 digest=hashlib.sha256()

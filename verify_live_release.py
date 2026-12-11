@@ -11,7 +11,8 @@ BASE = 'https://gengmj.github.io/stochastic-review-site/'
 PATHS = ['', 'content/bundle.js', 'review.js', 'app.js', 'review.css',
          'content/exams.json', 'content/audio.json', 'content/audio-priority-guide.md',
          'content/audio-transcript.md', 'content/audio-transcript-raw.txt',
-         'content/audio-transcript.json', 'sw.js']
+         'content/audio-transcript.json', 'content/sheet-guide.json',
+         'content/sheet-teaching-guide.md', 'sw.js']
 
 
 def verify():
