@@ -1,4 +1,13 @@
 tmp-vendor/
+.openai/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+__pycache__/
 katex.tgz
 verification/
 node_modules/

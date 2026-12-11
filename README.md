@@ -6,12 +6,12 @@
 
 - **知识网络（默认首页）**：33个知识点及真实先修连线，可按章筛选、拖动节点、平移缩放、记住布局。点击节点进入精读。
 - **知识点精读**：左目录、中讲解/公式/示范、右教材/原题/讲义；分隔条可拖动，两侧可独立收起，手机用三标签切换。完整31页讲义以可翻页图片展示，不依赖浏览器PDF插件；同时保留完整PDF链接。
-- **题目驱动**：64道题目（两套真题46、第五章精选8、基础及入门10），按来源/章节/关键词筛选；关联知识可一键回跳。精选习题及热身有分步解析；原卷题提供解题入口、核对答案和完整原图，不冒充逐题全解。
+- **题目驱动**：193道题目（2020–2025去重真题104、精选习题79、基础及入门10），按来源/章节/关键词筛选；关联知识可一键回跳。保留原图、逐题解题步骤与勘误。
 - **考前重点突击**：六类主线，模板遮罩自测、知识点精读和对应原题串联；原十小时路线仍可从次级导航打开。
 - **练习与模考**：专项与两套整卷限时，草稿本机保存，刷新后续写，到期自动交卷，对照参考解自评；未掌握/部分掌握题可筛选复习。自评不是自动阅卷或考试分数预测。
 - **AI助教（可选BYOK）**：选择服务商、模型和自己的 Key；可读取账号模型列表。仅主动发送时提交当前已录文字和问题，原图/录音不自动发送；Key 只留当前会话，不进入 B5 备份。
-- **双面B5**：作为独立功能保留；纸张方案、预排版与打印PDF不变，知识点/题型可一键加入。
-- **AI 选编 B5**：按两套真题、16 条音频重点与自己的侧重选知识点和题型。预览可取消/补选、换面，显示理由和出处；程序按真实 B5 容量排版，保留可读字号。可锁定已有笔记；确认应用前不覆盖原纸，应用前留自动备份，之后仍可手动编辑并导出 PDF。
+- **双面B5**：可编辑“最基本的一页纸”，16模块覆盖预备概率、维纳、泊松、均方、平稳遍历与谱、马氏链，另提供A4考场预备纸PDF。
+- **AI 选编 B5**：按5组多年真题、16条音频重点与自己的侧重选知识点和题型。预览可取消/补选、换面，显示理由和出处；程序按真实 B5 容量排版，保留可读字号。可锁定已有笔记；确认应用前不覆盖原纸，应用前留自动备份，之后仍可手动编辑并导出 PDF。
 
 参考仓库：[optimization-review-site](https://github.com/4lhya/optimization-review-site)。AI接口结构核对：[DeepSeek首个API调用](https://api-docs.deepseek.com/)。现提供浏览器版与安卓离线 APK，界面和 B5 方案格式共用。
 
@@ -21,25 +21,63 @@
 
 “AI 选编 B5”负责筛选与分面，“AI 接口”提供 DeepSeek、硅基流动、OpenAI 和自定义兼容服务设置。可选模型、手填模型 ID，或主动读取账号模型列表。安卓直接连接所选服务，浏览器版仍需服务支持 CORS。Key 只留当前会话，切换服务商或地址自动清除旧 Key。未配置 AI 时所有离线功能可用；离线预排版不冒充 AI 生成。
 
-## 做一张双面 B5 复习纸
+## 最基本的一页纸：B5＋A4双面打印
 
-直接点击顶部“真题重点预排版”，可载入依据两套真题与讲解音频排好的18项内容，仍可编辑、增减、换面。新方案使用10pt正文、双栏、6mm边距；完整原题继续在题库中查看。载入前会提示替换已有纸张，可撤销，且保留已掌握标记。
+直接点击顶部“真题重点预排版”→“载入并继续编辑”，载入2020–2025考点题型综合的16模块（正反各8项），仍可编辑、增减、换面。载入前提示替换已有纸张，可撤销，保留已掌握标记。
 
-预排版PDF：`dist/content/exam-core-b5.pdf`；可导入JSON：`dist/content/exam-core-b5.json`。内容生成源为 `make_exam_preset.py`，题型/音频出处记录于 `preset-sources.json`。
+| 版本 | 物理尺寸 | 正文／分栏／边距 | 文件 |
+|---|---|---|---|
+| ISO B5双面 | 176×250 mm | 10pt／2栏／6mm | [B5打印PDF](dist/content/exam-core-b5.pdf) |
+| ISO A4双面 | 210×297 mm | 10pt／2栏／8mm | [A4考场预备纸PDF](dist/content/exam-core-a4.pdf) |
 
-维护预排版：先运行 `make_exam_preset.py`，再用 `render_preset.cjs` 从本地HTTP预览生成候选PDF并检查版面；用具有pypdf的Python运行 `finalize_preset.py` 输出精确B5文件。最后运行 `prepare.py` 更新离线清单，再运行一次 `finalize_preset.py` 把最新清单纳入离线包。验证记录位于 `verification/preset/`。
+每份恰好2页。可导入JSON：`dist/content/exam-core-b5.json`；编辑器仍使用B5。生成源为 `make_exam_preset.py`，出处记录为 `preset-sources.json`。完整频次矩阵、16模块正文和勘误汇总输出到 `F:\sjgc\output\随机过程_考点题型与最基本一页纸.md`。
+
+维护与完整验收（Python需要Pillow、pypdf；Node需要Playwright和Edge，脚本首行使用本机已安装的Playwright路径）：
+
+```powershell
+E:\anaconda\python.exe prepare.py
+E:\anaconda\python.exe make_exam_preset.py
+node verify_track2.cjs
+```
+
+总入口临时启动本地静态服务，在 `/stochastic-review-site/` 子路径依次运行 `render_preset.cjs`（B5/A4屏幕＋打印、编辑回归）、`finalize_preset.py`（两页及精确尺寸）、`prepare.py`（bundle与内容哈希缓存版本）、`package_offline.py`，再运行 `verify_review.cjs`、`verify_preset_loading.cjs`、`verify_review_sources.cjs`、`verify_b5_ai.cjs`。失败即退出，并始终关闭服务器。独立脚本可通过`REVIEW_URL`指定静态站点。验证JSON、截图在 `verification/`；离线ZIP在 `F:\sjgc\output\随机过程复习台_离线版.zip`。
 
 1. 默认两面空白。选正面或反面，从左侧加入知识点、题型模板、第五章习题模板或音频重点。
 2. 点击纸上内容编辑；拖动排序，或用悬浮工具前移/后移/换面/删除。自定义内容支持 LaTeX。
 3. 调整分栏、字号、边距；发现越界先调整。用“备份方案”保留可编辑 JSON，“导入”恢复。
 4. 打印使用 **ISO B5 176×250 mm、100%实际大小、关闭页眉页脚、双面长边翻转**。不是 JIS B5 182×257 mm。打印按钮检查两面溢出后才打开打印窗口。
 
-用户确认允许正反两面。历史真题写的是 A4 专用预备纸；B5是本次用户指定的编辑规格，当前考试专用纸要求需以教师通知为准。
+历史卷面写的是A4专用预备纸；使用A4考场版本时选择ISO A4、100%实际大小、关闭页眉页脚、双面长边翻转。
+
+## 2020–2025扩展题库、去重与勘误
+
+- 5组真题资料：2025（23题）、2024（23题）、2023（19题）、2022（23题）、2020–2021课件摘题（16题），合计104道唯一真题，较原46题新增58题。
+- 15份上传PDF按MD5得到8份唯一文件，移除7份相同副本；2022原卷与课件重复19题不重建，2020与2025相同吸收链仅保留跨年引用。按考点和年份计频，答案副本不重复计数。
+- 精选习题集79题全部覆盖：8题沿用原第五章ID，新增71题；与真题、入门练习同型者通过关联ID互相跳转。
+- 38条勘误（37条数学、1条纸张说明）：修正Wiener协方差、随机直线密度分母2、2022平稳性颠倒、OU时间变换及不可微性、2023三角相关多除π、相关／均值遍历区别，以及吸收链按课件正极限定义非遍历等。退化密度、仅边缘正态、缺少独立性及二阶矩等条件均显式标注。
+- `patterns[]`保留精确年份题号与频次矩阵。2020–2021仅课件摘题，未展示不表示当年未考；谱模块为基础补全，不虚报逐年频次。
+
+## GitHub Pages在线部署
+
+在线访问：<https://gengmj.github.io/stochastic-review-site/>。仓库：<https://github.com/gengmj/stochastic-review-site>。
+
+工作流 `.github/workflows/pages.yml` 在推送`main`或手动运行时，通过官方Pages Actions发布已经生成的`dist/`；`dist/.nojekyll`禁用Jekyll。所有应用资源使用相对URL，支持 `/stochastic-review-site/` 子路径。仅保留安卓1.1.0安装包；APK不纳入Service Worker预缓存。
+
+本地先完整验收，再检查、提交要发布的改动到`main`。安装并登录GitHub CLI（`gh auth login`）后：
+
+```powershell
+# 默认只显示命令，不联网发布
+.\deploy_github_pages.ps1
+# 明确发布时才使用；还需输入完整OWNER/REPO确认
+.\deploy_github_pages.ps1 -Publish
+```
+
+脚本默认仓库为 `gengmj/stochastic-review-site`，可用 `-Repository OWNER/REPO` 覆盖。依次执行 `gh repo create OWNER/REPO --public --source . --remote origin`（无origin时）、`git push -u origin main`、`gh api --method POST repos/OWNER/REPO/pages -f build_type=workflow`（已有Pages则PUT），最后 `gh workflow run pages.yml --repo OWNER/REPO --ref main`。先推送使新仓库非空，再启用Pages并触发部署。已有origin必须匹配指定仓库。也可在仓库 **Settings → Pages → Source → GitHub Actions** 手动启用，然后在Actions运行Pages工作流。发布状态见 <https://github.com/gengmj/stochastic-review-site/actions>。
 
 ## 内容
 
 - 十节合计600分钟的学习路线、知识点精读、先修脉络、基础热身。
-- 两套唯一真题（文件名2024/2025；卷面日期分别2025-01-02、2025-12-17），共46题概览，完整原文页及核对答案。
+- 2020–2025共104道去重真题，完整原文图、解题步骤、核对答案与勘误；2024/2025卷面日期分别为2025-01-02、2025-12-17。
 - 第五章精选：6 → 8 → 15 → 5 → 19 → 20 → 23 → 24；含教材原文、详细解析与可加入纸上的短模板。
 - 先前指定的第一至四章作业范围及原文页；并非全作业逐题详解。
 - 39分18秒讲题音频的16个时间戳重点，实际对应2024卷；完整本地机器转录保存在 `F:/sjgc/.study/audio_analysis/`。专业术语经真题核对，摘要不是逐字引语。网站不打包音频，选择原文件可定位播放。
@@ -51,7 +89,7 @@
 参考 [optimization-review-site](https://github.com/4lhya/optimization-review-site) 的“路线—知识脉络—题目驱动”组织方式；本应用前端独立实现，未复制该仓库课程内容。数学排版使用 KaTeX 0.16.11，许可证见 `dist/vendor/katex/LICENSE`。教材和真题图只用于用户个人学习。
 
 - `dist/data.js`：自编讲解、先修、原作业范围与热身。
-- `dist/content/exams.json`：两卷分析与第五章精选，`content-validation.json` 为内容检查记录。
+- `dist/content/exams.json`：多年真题、79道精选、去重记录与勘误；内容检查记录保存在不纳入Git的 `verification/`。
 - `dist/content/audio.json`：核对后的音频摘要。
 - `prepare.py`：生成离线数据包、作业原文压缩图和离线缓存清单。只在资料修改后运行。
 - `dist/app.js`、`dist/style.css`：前端与打印样式。

@@ -1,10 +1,12 @@
 const {chromium}=require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {monitor}=require('./verification_helpers.cjs');
 (async()=>{
 const browser=await chromium.launch({headless:true,channel:'msedge'});
 try{
  const ctx=await browser.newContext({viewport:{width:1512,height:1050},acceptDownloads:true}),page=await ctx.newPage(),errors=[];
- page.on('pageerror',e=>errors.push(e.message));
+  page.on('pageerror',e=>errors.push(e.message));
+  const clean=await monitor(page);
  const base=process.env.REVIEW_URL||'http://127.0.0.1:1312',out=path.join(__dirname,'verification/reference-v2');fs.mkdirSync(out,{recursive:true});
  await page.clock.install();const response=await page.goto(base);assert.equal(response.status(),200);await page.evaluate(()=>document.fonts.ready);
  assert.equal(await page.locator('.network-node').count(),33);assert.equal(await page.locator('.review-nav button.active').textContent(),'知识网络');
@@ -38,8 +40,8 @@ try{
  await page.locator('#toggle-ai').click();await page.locator('#ai-question').fill('解释均方积分');await page.locator('#ai-send').click();await page.locator('#ai-response').getByText('测试回答：',{exact:false}).waitFor();assert.ok(requestBody.messages[0].content.includes('均方积分'));
  await page.locator('.review-nav [data-view="paper"]').click();assert.equal(await page.locator('.paper-block').count(),1);
  const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('#export-btn').click()]);await dl.saveAs(path.join(out,'paper-backup.json'));assert.ok(!fs.readFileSync(path.join(out,'paper-backup.json'),'utf8').includes('test-only-not-a-real-key'));
- // B5原方案与18项预排版继续可载入、编辑和打印。
- await page.locator('#preset-btn').click();page.once('dialog',d=>d.accept());await page.locator('#load-preset').click();assert.equal(await page.locator('.paper-block').count(),18);await page.evaluate(()=>document.fonts.ready);assert.deepEqual(await page.evaluate(()=>checkOverflow()),[]);
+  // B5原方案与16项预排版继续可载入、编辑和打印。
+  await page.locator('#preset-btn').click();page.once('dialog',d=>d.accept());await page.locator('#load-preset').click();assert.equal(await page.locator('.paper-block').count(),16);await page.evaluate(()=>document.fonts.ready);assert.deepEqual(await page.evaluate(()=>checkOverflow()),[]);
  await page.pdf({path:path.join(out,'b5-regression.pdf'),preferCSSPageSize:true,printBackground:true});
  // 重点路线与旧资料入口。
  await page.locator('.review-nav [data-view="sprint"]').click();assert.equal(await page.locator('.sprint-module').count(),6);await page.screenshot({path:path.join(out,'sprint.png'),fullPage:true});
@@ -55,7 +57,9 @@ try{
  await page.screenshot({path:path.join(out,'mobile.png'),fullPage:true});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
  assert.deepEqual(errors,[]);
- fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({errors,networkNodes:33,questions:64,knowledge:33,presetBlocks:18,practiceSaved:true,timerAutoSubmit:true,byokMockOnly:true,mobilePanes:true,b5Overflow:[]},null,2));
+  const counts=await page.evaluate(()=>({questions:reviewStudio.questions.length,papers:EXAMS.papers.length,examQuestions:EXAMS.papers.reduce((n,p)=>n+p.questions.length,0)}));
+  assert.equal(counts.questions,193);assert.equal(counts.examQuestions,104);assert.equal(counts.papers,5);
+  fs.writeFileSync(path.join(out,'results.json'),JSON.stringify({errors,...await clean(),...counts,networkNodes:33,knowledge:33,presetBlocks:16,practiceSaved:true,timerAutoSubmit:true,byokMockOnly:true,mobilePanes:true,b5Overflow:[]},null,2));
  console.log('reference-v2 checks passed');
 }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

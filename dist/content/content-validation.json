@@ -1,7 +1,0 @@
-{
-  "assetCount": 20,
-  "allAssetsPresent": true,
-  "selectedExerciseCount": 8,
-  "overviewQuestionCount": 46,
-  "checks": "exact rational matrix probabilities, stationary vectors, joint probability verified with SymPy; all selected original crops visually inspected; course definition inspected from rendered PPT"
-}

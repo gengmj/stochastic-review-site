@@ -12,7 +12,7 @@ const catalog=[
 const byId=new Map(catalog.map(x=>[x.id,x]));
 const dialog=document.createElement('dialog');dialog.id='b5-ai-dialog';dialog.setAttribute('aria-label','AI 选编双面 B5');document.body.append(dialog);
 let draft=null,busy=false,error='',revision=0,plan=null;
-const prefDefaults={goal:'均衡覆盖两套真题',note:'',keep:false};
+const prefDefaults={goal:'均衡覆盖2020–2025真题',note:'',keep:false};
 let prefs={...prefDefaults};
 try{const v=JSON.parse(localStorage.getItem(DRAFT_KEY)||'null');if(v?.version===1){draft=validate(v.result);prefs={...prefs,...v.prefs};}}catch{}
 
@@ -38,10 +38,10 @@ function open(){error='';render();if(!dialog.open)dialog.showModal();if(draft)la
 function close(){revision++;dialog.close();dialog.innerHTML='';}
 function render(){
  const count=window.b5Editor.snapshot().pages.flat().length;
- dialog.innerHTML=`<button class="dialog-close" id="b5-ai-close" aria-label="关闭 AI 选编">×</button><div class="eyebrow">两套真题 × 音频重点</div><h2>让 AI 选重点，排成双面 B5</h2><p class="b5-ai-intro">从已核对的知识点与题型中筛选，保留核心公式、解题步骤和易错条件。先预览，再应用；正文仍可逐项修改。</p>
- <div class="b5-ai-setup"><label>选编侧重<select id="b5-ai-goal">${['均衡覆盖两套真题','计算大题与解题步骤优先','基础公式与易错条件优先'].map(x=>`<option ${prefs.goal===x?'selected':''}>${x}</option>`).join('')}</select></label><label>补充要求（可不填）<textarea id="b5-ai-note" rows="2" maxlength="600" placeholder="例如：我对马氏链和均方不熟，少放基础期望，保留换球与吸收链步骤。">${esc(prefs.note)}</textarea></label><label class="b5-lock"><input id="b5-ai-keep" type="checkbox" ${prefs.keep?'checked':''}>锁定当前纸上 ${count} 项，AI 只补充剩余空间</label></div>
+ dialog.innerHTML=`<button class="dialog-close" id="b5-ai-close" aria-label="关闭 AI 选编">×</button><div class="eyebrow">2020–2025真题 × 音频重点</div><h2>让 AI 选重点，排成双面 B5</h2><p class="b5-ai-intro">从已核对的知识点与题型中筛选，保留核心公式、解题步骤和易错条件。先预览，再应用；正文仍可逐项修改。</p>
+ <div class="b5-ai-setup"><label>选编侧重<select id="b5-ai-goal">${['均衡覆盖2020–2025真题','计算大题与解题步骤优先','基础公式与易错条件优先'].map(x=>`<option ${prefs.goal===x?'selected':''}>${x}</option>`).join('')}</select></label><label>补充要求（可不填）<textarea id="b5-ai-note" rows="2" maxlength="600" placeholder="例如：我对马氏链和均方不熟，少放基础期望，保留换球与吸收链步骤。">${esc(prefs.note)}</textarea></label><label class="b5-lock"><input id="b5-ai-keep" type="checkbox" ${prefs.keep?'checked':''}>锁定当前纸上 ${count} 项，AI 只补充剩余空间</label></div>
  <div class="b5-ai-start"><button class="btn primary" id="b5-ai-generate" ${busy?'disabled':''}>${busy?'正在选编…':'根据真题与音频生成'}</button><button class="btn" id="b5-ai-config">${window.studyAI.ready()?'AI 接口设置':'先配置 AI 接口'}</button><button class="text-btn" id="b5-ai-offline">使用离线预排版</button></div>
- <p class="source-label b5-ai-privacy">生成会联网发送两卷题目摘要、已核对音频重点和候选正文；锁定时另发送当前条目标题。原卷图片、录音、API Key 不进入方案备份。模型服务按你的账户计费。离线预排版无需 AI。</p>
+ <p class="source-label b5-ai-privacy">生成会联网发送5组多年真题摘要、已核对音频重点和候选正文；2020–2021仅课件摘题。锁定时另发送当前条目标题。原卷图片、录音、API Key 不进入方案备份。模型服务按你的账户计费。离线预排版无需 AI。</p>
  <div id="b5-ai-status" role="status" aria-live="polite">${busy?'模型正在选题，完成后会保留为草稿，不会自动覆盖纸张。':''}</div><div id="b5-ai-error" class="notice warning" ${error?'':'hidden'}>${esc(error)}</div>
  <div id="b5-ai-result">${draft?resultHTML():''}</div>
  <div class="b5-ai-footer"><button class="text-btn" id="b5-ai-restore" ${localStorage.getItem(BACKUP_KEY)?'':'hidden'}>恢复上次应用前的方案</button><span class="source-label">生成与取消预览均不改动当前复习纸。</span></div>`;

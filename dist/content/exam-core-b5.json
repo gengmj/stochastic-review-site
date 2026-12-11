@@ -4,131 +4,117 @@
     [
       {
         "id": "core-expect",
-        "title": "期望方差／全期望：先条件化",
-        "body": "$E(aX+b)=aEX+b$；$\\mathrm{Var}(aX+b)=a^2\\mathrm{Var}X$\n$\\mathrm{Var}X=E[X^2]-(EX)^2$\n$EY=E[E(Y\\mid X)]$；条件均值两式再取期望→联立求均值。\n随机和 $S=\\sum_{i=1}^NY_i$：N与iid项独立时，$ES=EN\\,EY_1$\n24选1联立：$EY=-EX+2,EX=EY+4$，解得$EX=3,EY=-1$",
+        "title": "01 预备基础：σ代数／条件期望",
+        "body": "σ代数含Ω，对补集、可数并封闭（故含∅、封闭于可数交）。\n$EY=E[E(Y\\mid X)]$；条件均值两式→取期望→联立求均值。\n$\\mathrm{Var}X=EX^2-(EX)^2$；N与iid项独立时，随机和$ES=EN\\,EY_1$。",
         "size": 0,
         "sourceId": "preset-expect"
       },
       {
-        "id": "core-moments",
-        "title": "数字特征：均值→相关→协方差",
-        "body": "$m(t)=EX_t$，$R(s,t)=E(X_sX_t)$\n$C(s,t)=R(s,t)-m(s)m(t)$，$D(t)=C(t,t)$\n$X_t=Af(t)+Bg(t)$：先把确定函数提出E；C按双线性展开，交叉项不能擅删。\n核查：$R(t,t)=D(t)+m(t)^2$\n独立⇒$C_{XY}=0$，但$R_{XY}=m_Xm_Y$未必为0。",
-        "size": 0,
-        "sourceId": "preset-moments"
-      },
-      {
         "id": "core-normal",
-        "title": "特征函数与正态：先查联合条件",
-        "body": "$\\varphi_X(u)=E(e^{iuX})$；$\\varphi_{aX+b}(u)=e^{iub}\\varphi_X(au)$\n独立同分布X、Y：$\\varphi_{X-Y}(u)=|\\varphi_X(u)|^2$\n联合正态向量：$AX+b\\sim N(Am+b,A\\Sigma A^T)$\n非退化密度需协方差正定；边缘正态不等于联合正态。\n$Z\\sim N(\\mu,v)$：$f(z)=\\dfrac{e^{-(z-\\mu)^2/(2v)}}{\\sqrt{2\\pi v}}$\n25填2：独立标准正态ξ、η，$X_t=\\xi+t\\eta\\sim N(0,1+t^2)$",
+        "title": "02 特征函数／正态向量与密度",
+        "body": "$\\varphi_X(u)=Ee^{iuX}$；$\\varphi_{aX+b}(u)=e^{iub}\\varphi_X(au)$。\n独立iid之差：$\\varphi_{X-Y}=|\\varphi_X|^2$。联合正态才可用$AX+b\\sim N(Am+b,A\\Sigma A^T)$。\n边缘正态≠联合正态；协方差可奇异，此时无普通高维密度。\n独立标准正态A、B：$A+Bt\\sim N(0,1+t^2)$；密度指数$-x^2/[2(1+t^2)]$。",
         "size": 0,
         "sourceId": "preset-normal"
       },
       {
+        "id": "core-moments",
+        "title": "03 数字特征／分布变换",
+        "body": "$m(t)=EX_t$，$R(s,t)=E(X_sX_t)$，$C=R-m_sm_t$，$D(t)=C(t,t)$。\n$Af(t)+Bg(t)$：均值线性；协方差双线性展开，保留交叉项。独立⇒C=0，R未必0。\n$C=\\mathrm{Var}A f_sf_t+\\mathrm{Var}B g_sg_t$\n$+\\mathrm{Cov}(A,B)(f_sg_t+g_sf_t)$。\n$Y_t=te^X$（t>0）：$F_Y(y)=F_X(\\ln(y/t))$（y>t且X>0）；密度乘$1/y$。二维先写联合事件；缩放为0时退化。",
+        "size": 0,
+        "sourceId": "preset-moments"
+      },
+      {
         "id": "core-wiener",
-        "title": "Wiener：正态＋共享区间",
-        "body": "标准W：$EW_t=0$，$C(s,t)=\\min(s,t)$\n$W_t-W_s\\sim N(0,t-s)$（t≥s）；不重叠增量独立。\n线性组合→先算均值、方差，再写正态分布；方差含两倍交叉协方差。\n$\\mathrm{Cov}(W_b-W_a,W_d-W_c)$等于两正向区间重叠长度；方差参数σ²时再乘σ²。\n24填1：$(W_2,W_3)$协方差为$\\begin{pmatrix}2&2\\\\2&3\\end{pmatrix}$",
+        "title": "04 维纳：正态增量／共享区间",
+        "body": "$EW_t=0$，$C(s,t)=\\sigma^2\\min(s,t)$；$W_t-W_s\\sim N(0,\\sigma^2(t-s))$（t≥s）。\n不重叠增量独立；线性组合仍正态，方差勿漏两倍交叉项。\n$\\mathrm{Cov}(W_b-W_a,W_d-W_c)$为两正向区间重叠长度乘σ²。\n$U_t=e^{-t/2}W(e^t)$：$R_U(\\tau)=\\sigma^2e^{-|\\tau|/2}$，平稳OU，均方不可导。",
         "size": 0,
         "sourceId": "preset-wiener"
       },
       {
+        "id": "core-window",
+        "title": "05 维纳移时／滑窗：选填辨析",
+        "body": "$W_t$、$W_{t+b}-W_b$方差σ²t，均不平稳；后者仍为维纳过程。\n$V_t=W_{t+a}-W_t$（a>0）严平稳：$R_V(\\tau)=\\sigma^2(a-|\\tau|)_+$。\n相关在0有尖点⇒均方不可导；增量平稳不等于过程平稳。",
+        "size": 0,
+        "sourceId": "preset-window"
+      },
+      {
         "id": "core-poisson",
-        "title": "Poisson：状态不独立，增量独立",
-        "body": "$N_t-N_s\\sim\\mathrm{Pois}(\\lambda(t-s))$；概率$e^{-q}q^k/k!$，$q=\\lambda(t-s)$\n$EN_t=\\mathrm{Var}N_t=\\lambda t$\n$C(s,t)=\\lambda\\min(s,t)$；$R=C+\\lambda^2st$\n多时刻事件先改写成不重叠区间增量再相乘。\n独立叠加强度相加；缺少独立条件不能直接套用。",
+        "title": "06 泊松：计数／独立增量",
+        "body": "$N_t-N_s\\sim\\mathrm{Pois}(q)$，$q=\\lambda(t-s)$；$P(k)=e^{-q}q^k/k!$。\n$EN_t=\\mathrm{Var}N_t=\\lambda t$；$C(s,t)=\\lambda\\min(s,t)$，$R=C+\\lambda^2st$。\n状态不独立！多时刻先拆不重叠增量，再用独立性相乘。",
         "size": 0,
         "sourceId": "preset-poisson"
       },
       {
         "id": "core-arrivals",
-        "title": "等待／条件计数：先翻译事件",
-        "body": "间隔$S_i\\overset{iid}{\\sim}\\mathrm{Exp}(\\lambda)$；到达时刻$T_k=\\sum_{i=1}^kS_i$\n$\\{T_k\\le t\\}=\\{N_t\\ge k\\}$；$ET_k=k/\\lambda$\n$N_s\\mid N_t=n\\sim B(n,s/t)$（0<s<t）。已知总数后，分段计数不再独立。\n25填3（λ=3）：$\\{T_1>1,T_2\\le2\\}$→$\\{N_1=0,N_2-N_1\\ge2\\}$，概率$e^{-3}-4e^{-6}$",
+        "title": "07 到达／等待／条件二项模板",
+        "body": "间隔$S_i\\overset{iid}{\\sim}\\mathrm{Exp}(\\lambda)$；$T_k=\\sum_{i=1}^kS_i$，$ET_k=k/\\lambda$。\n$\\{T_k\\le t\\}=\\{N_t\\ge k\\}$；$N_s\\mid N_t=n\\sim B(n,s/t)$（0<s<t）。到达时刻不独立。\n灯泡／故障三步：寿命均值取倒数λ→起点与事件译成计数→独立增量或条件二项。已知总数后分段不独立。",
         "size": 0,
         "sourceId": "preset-arrivals"
       },
       {
-        "id": "core-bulb",
-        "title": "灯泡题三步法（24计算3）",
-        "body": "寿命均值0.5小时→λ=2/小时；5点设t=0，N数已坏只数。\n①6点坏1只且9点坏3只：$P(N_1=1)P(N_4-N_1=2)=36e^{-8}$\n②第一只6-7点坏：$P(1<T_1\\le2)=e^{-2}-e^{-4}$\n③已知7点坏4只，第二只6-7点坏：$P(N_1\\le1\\mid N_2=4)=5/16$\n先固定总次数，再用条件二项分布。",
-        "size": 0,
-        "sourceId": "preset-bulb"
-      },
-      {
         "id": "core-mixture",
-        "title": "随机时间计数：条件化再积分",
-        "body": "两个独立Poisson过程，强度λ₁、λ₂；第一个的相邻间隔$T\\sim\\mathrm{Exp}(\\lambda_1)$\n第二个在该间隔内的次数K：$K\\mid T=t\\sim\\mathrm{Pois}(\\lambda_2t)$\n$P(K=k)=\\dfrac{\\lambda_1\\lambda_2^k}{(\\lambda_1+\\lambda_2)^{k+1}}$，k≥0。\n步骤：写条件Poisson概率→乘T密度→积分；这里几何分布从0计数。",
+        "title": "08 分流／混合／随机电报",
+        "body": "独立叠加强度相加；独立p标记分流，两支独立，强度λp、λ(1−p)。\n独立$T\\sim\\mathrm{Exp}(\\lambda_1)$，$K\\mid T=t\\sim\\mathrm{Pois}(\\lambda_2t)$：\n$P(K=k)=\\lambda_1\\lambda_2^k/(\\lambda_1+\\lambda_2)^{k+1}$，k≥0。\n独立G、N，EG=0、EG²=1：$Y_t=G(-1)^{N_t}$，由$Ez^{N_t}=e^{\\lambda t(z-1)}$得$R_Y=e^{-2\\lambda|t-s|}$。",
         "size": 0,
         "sourceId": "preset-mixture"
-      },
-      {
-        "id": "core-telegraph",
-        "title": "随机电报：用泊松母函数（25大3）",
-        "body": "独立$G\\sim N(0,1)$、Poisson计数N；$Y_t=G(-1)^{N_t}$\n$E[z^{N_t}]=e^{\\lambda t(z-1)}$；取z=−1，$E(-1)^{N_t}=e^{-2\\lambda t}$\n$m_Y=0$，$R_Y(s,t)=e^{-2\\lambda|t-s|}$，$Y_t\\sim N(0,1)$\n$Z_T=\\int_0^TY_sds$：$\\mathrm{Var}Z_T=\\dfrac{T}{\\lambda}-\\dfrac{1-e^{-2\\lambda T}}{2\\lambda^2}$\n步骤：拆独立增量→求相关→对相关作双积分；不要仅凭边缘正态称Y为高斯过程。",
-        "size": 0,
-        "sourceId": "preset-telegraph"
       }
     ],
     [
       {
         "id": "core-ms",
-        "title": "均方：平方误差／相关函数判据",
-        "body": "$X_n\\xrightarrow{L^2}X\\iff E|X_n-X|^2\\to0$；均方⇒依概率⇒依分布。\n小概率取n、其余取1：直接算$E|X_n-1|^2=p_n(n-1)^2$，两卷极限均为1。\n均方连续：$R(t+h,t+h)+R(t,t)-2R(t+h,t)\\to0$\n宽平稳时，均方连续⇔R在0连续。\nWiener、Poisson均方连续，但均方不可导。",
+        "title": "09 均方收敛／连续判据",
+        "body": "$X_n\\to X\\ (L^2)\\iff E|X_n-X|^2\\to0$；均方⇒依概率⇒依分布。\n小概率$p_n$取n、其余取1：$E|X_n-1|^2=p_n(n-1)^2$；p为n⁻³或n⁻⁴时极限为1。\n均方连续⇔R在对角点(t,t)连续；宽平稳时⇔R在0连续。维纳／泊松均方连续但不可导。",
         "size": 0,
         "sourceId": "preset-ms"
       },
       {
         "id": "core-calculus",
-        "title": "均方导数／积分：先算矩再定分布",
-        "body": "可导：差商有L²极限；R的连续混合二阶偏导为充分条件。\n$m_{X'}=m'_X$；$R_{X'}=\\partial_s\\partial_tR_X$；平稳时$R_{X'}(\\tau)=-R''(\\tau)$\n$Y=\\int_a^bg(t)X_tdt$：$EY=\\int_a^bg(t)m(t)dt$，\n$\\mathrm{Var}Y=\\int_a^b\\!\\int_a^b g(s)g(t)C(s,t)dsdt$\nR在紧方形上连续⇒均方可积。高斯过程的确定线性均方运算仍高斯。",
+        "title": "10 均方导数／积分公式",
+        "body": "$m_{X'}=m'_X$；$R_{X'}=\\partial_s\\partial_tR_X$；平稳时$R_{X'}(\\tau)=-R''_X(\\tau)$。\n$Y=\\int_a^b g(t)X_tdt$：$EY=\\int_a^b gm\\,dt$，\n$\\mathrm{Var}Y=\\int_a^b\\!\\int_a^b g(s)g(t)C(s,t)\\,dsdt$。\nR在紧方形连续⇒均方可积。高斯的确定线性均方运算仍高斯；均值遍历用下一项降重公式。",
         "size": 0,
         "sourceId": "preset-calculus"
       },
       {
         "id": "core-stationary",
-        "title": "平稳／遍历：三种平均分清",
-        "body": "宽平稳：二阶矩有限、m常数、R只依赖时差。严平稳：全部有限维分布移时不变。\n严平稳＋二阶矩⇒宽平稳；联合高斯时宽⇒严。\n$\\bar X_T=T^{-1}\\int_0^TX_tdt$；均值均方遍历⇔$\\mathrm{Var}\\bar X_T\\to0$\n实宽平稳：$\\mathrm{Var}\\bar X_T=\\dfrac2{T^2}\\int_0^T(T-u)C(u)du$\n用C=R−m²；均值遍历不等于相关遍历。",
+        "title": "11 宽／严平稳与均值遍历",
+        "body": "宽：二阶矩有限、m常数、R只依赖时差；严：所有有限维分布移时不变。\n严＋二阶矩⇒宽；高斯过程宽⇒严。\n$\\bar X_T=T^{-1}\\int_0^T X_tdt$；均值均方遍历⇔$\\mathrm{Var}\\bar X_T\\to0$，实宽平稳时\n$\\mathrm{Var}\\bar X_T=\\frac2{T^2}\\int_0^T(T-u)C(u)du$。\n对称区间[−T,T]把区间长度换2T。均值遍历不推出相关遍历。",
         "size": 0,
         "sourceId": "preset-stationary"
       },
       {
         "id": "core-trig",
-        "title": "随机三角过程：两套大题模板",
-        "body": "24大4：$X_t=A\\sin t+B\\cos t$；EA=EB=EAB=0，$EA^2=EB^2=v$\n$R=v\\cos(t-s)$；$X'_t=A\\cos t-B\\sin t$均方连续、可导、有限区间可积；均值遍历。\n25大4：$X_t=A\\cos(t+\\Theta)+B$，相互独立，$\\Theta\\sim U(0,2\\pi)$\n$EA^2=2,EB=0,EB^2=1/2$：$m=0,R(\\tau)=\\cos\\tau+1/2$\n时间均值=B；时间相关$=(A^2/2)\\cos\\tau+B^2$均值不遍历：随机直流B留了下来。",
+        "title": "12 随机三角／调幅：大题模板",
+        "body": "$X_t=A\\sin t+B\\cos t$，EA=EB=EAB=0，EA²=EB²=v：$R=v\\cos\\tau$，$X'_t=A\\cos t-B\\sin t$；均方连／导／积、均值遍历。\n$Z_t=A\\cos(\\omega t+\\Theta)+B$，三者独立，Θ均匀，ω≠0：$m=EB$，$R=\\frac{EA^2}{2}\\cos\\omega\\tau+EB^2$。\n时间均值B；时间相关$\\frac{A^2}2\\cos\\omega\\tau+B^2$。随机直流使均值不遍历；随机A²一般使相关不遍历（均方判定需四阶矩）。ω=0另议。",
         "size": 0,
         "sourceId": "preset-trig"
       },
       {
-        "id": "core-window-spectrum",
-        "title": "滑动窗口：平稳增量≠平稳过程",
-        "body": "$X_t=W_{t+a}-W_t$（a>0）：$m=0,R(\\tau)=(a-|\\tau|)_+$，严平稳但均方不可导。\n$W_{t+b}-W_b$是Wiener、不平稳（方差t）。",
+        "id": "core-spectrum",
+        "title": "13 功率谱／维纳–辛钦",
+        "body": "$S_X(\\omega)=\\int_{-\\infty}^{\\infty}R_X(\\tau)e^{-i\\omega\\tau}d\\tau$；逆变换带$1/(2\\pi)$。\n$R=\\sigma^2e^{-\\alpha|\\tau|}\\ \\longleftrightarrow\\ S=\\frac{2\\alpha\\sigma^2}{\\alpha^2+\\omega^2}$（α>0）。\n线性系统：$S_Y=|H(i\\omega)|^2S_X$。常数／余弦相关有离散谱线，不能硬套普通可积函数。",
         "size": 0,
-        "sourceId": "preset-window-spectrum"
+        "sourceId": "preset-spectrum"
       },
       {
         "id": "core-markov",
-        "title": "马氏链：建模与多时刻概率",
-        "body": "行出发、列到达：$p_{ij}\\ge0,\\sum_jp_{ij}=1$；齐次指P不随步数变化。\n$P^{(n)}=P^n$，$\\alpha_n=\\alpha_0P^n$（行分布）。\n给定最近状态，删更早历史；中间状态未指定→矩阵幂，已指定→分段相乘。\n$P(X_0=i,X_m=j,X_n=k)$\n$=\\alpha_i(P^m)_{ij}(P^{n-m})_{jk}$\n三人等概率传球，三步返初态：$2(1/2)^3=1/4$；比较X₃和X₁只有两步。",
+        "title": "14 马氏建模／多步与分布推进",
+        "body": "行出发列到达，$p_{ij}\\ge0$，$\\sum_jp_{ij}=1$；$P^{(n)}=P^n$，$\\alpha_n=\\alpha_0P^n$。\n指定中间状态分段乘；未指定用矩阵幂。$P(X_0=i,X_m=j,X_n=k)$\n$=\\alpha_i(P^m)_{ij}(P^{n-m})_{jk}$（0<m<n）。\n传球列可传对象；换球列红数±1及不变；天气按当前状态列下一天。先定义状态，末查行和。",
         "size": 0,
         "sourceId": "preset-markov"
       },
       {
         "id": "core-classification",
-        "title": "分类→平稳→极限：按顺序作答",
-        "body": "画正概率边→互通类→闭类；有限闭不可约类全正常返，其余暂态。\n$d(i)=\\gcd\\{n\\ge1:(P^n)_{ii}>0\\}$；自环⇒周期1；互通类同周期。\n常返⇔$\\sum_{n\\ge1}(P^n)_{ii}=\\infty$常返i可达j⇒j也可达i。\n解$\\pi P=\\pi,\\sum\\pi_j=1$；有限不可约＋非周期⇒各行$P^n\\to\\pi$\nπ存在不保证极限存在（如两状态每步必互换）。",
+        "title": "15 马氏压轴：图→类→周期→π",
+        "body": "画正概率边→互通／闭类，$E=N\\cup C_1\\cup\\cdots$；有限闭不可约类全正常返，其余暂态。\n$d(i)=\\gcd\\{n\\ge1:(P^n)_{ii}>0\\}$；自环⇒d=1。\n解$\\pi P=\\pi,\\sum\\pi_j=1$；单闭类唯一π，多闭类为各类π的凸组合（2023计算6）。闭类非周期才保证各初态极限。\n吸收链各行$P^n\\to\\delta_4$，但π有0；按课件定义5.2.6要求所有πⱼ>0，全链非遍历。",
         "size": 0,
         "sourceId": "preset-classification"
       },
       {
-        "id": "core-urn",
-        "title": "换球大题（24大5／习题五15）",
-        "body": "每盒3球，总红2白4，i=甲红数∈{0,1,2}。\n$p_{i,i+1}=(3-i)(2-i)/9$，$p_{i,i-1}=i(i+1)/9$；不变概率=1−两者。\n$P=\\begin{pmatrix}1/3&2/3&0\\\\2/9&5/9&2/9\\\\0&2/3&1/3\\end{pmatrix}$\n有限、不可约、有自环→遍历；$\\pi=(1,3,1)/5$\n随机分盒初态$\\alpha_i=\\binom2i\\binom4{3-i}/\\binom63$\n$P(X_0=1,X_2=2,X_3=1)$\n$=(3/5)(16/81)(2/3)=32/405$",
+        "id": "core-traps",
+        "title": "16 高频正误：六条一票否决",
+        "body": "①严平稳未必有二阶矩（随机Cauchy常量）。\n②宽平稳未必严平稳。③边缘正态未必高斯过程。\n④维纳增量平稳，过程本身不平稳。\n⑤π存在未必$P^n$收敛（两态必互换，周期2）。\n⑥白噪声若仅指不相关，不能保证马氏性。",
         "size": 0,
-        "sourceId": "preset-urn"
-      },
-      {
-        "id": "core-absorb",
-        "title": "吸收链（25大5＝习题五24）",
-        "body": "$P=\\begin{pmatrix}1/3&2/3&0&0\\\\1/2&0&1/2&0\\\\0&0&3/4&1/4\\\\0&0&0&1\\end{pmatrix}$\n互通类{1,2}、{3}、{4}；仅{4}闭。1、2、3暂态；4吸收、正常返、周期1。\n分解：$N=\\{1,2,3\\},C_1=\\{4\\}$\n各初态最终吸收到4：$\\pi=(0,0,0,1)$，Pⁿ各行趋π；按课件“所有πⱼ>0”定义，全链非遍历。\n步骤：图→闭类/暂态→周期→π→极限，分别写结论。",
-        "size": 0,
-        "sourceId": "preset-absorb"
+        "sourceId": "preset-traps"
       }
     ]
   ],

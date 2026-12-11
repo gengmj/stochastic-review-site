@@ -1,0 +1,73 @@
+"""审计子路径资源、缓存清单与离线包的一致性。"""
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+import json
+import re
+import zipfile
+
+root = Path(__file__).parent
+dist = root/'dist'
+checked = set()
+
+
+def check(url, parent):
+    if not url or url.startswith(('#', 'http:', 'https:', 'data:', 'blob:', 'mailto:')) or '${' in url or re.search(r'''['"]\s*\+''', url):
+        return
+    assert not url.startswith('/'), (parent, 'root-absolute URL', url)
+    name = unquote(urlsplit(url).path)
+    if not name:
+        return
+    target = (parent.parent/name).resolve()
+    assert target.is_relative_to(dist.resolve()), (parent, url)
+    assert target.is_file() or target == dist.resolve(), (parent, 'missing asset', url)
+    checked.add(target.relative_to(dist).as_posix())
+
+
+for file in dist.rglob('*'):
+    if file.suffix not in ('.html', '.css', '.js', '.json') or not file.is_file():
+        continue
+    text = file.read_text(encoding='utf-8-sig')
+    if file.suffix == '.html' or file.name in ('app.js', 'review.js', 'b5-ai.js'):
+        for url in re.findall(r'''\s(?:href|src)="([^"]+)"''', text):
+            check(url, file)
+    if file.suffix == '.css':
+        for url in re.findall(r'''url\(["']?([^\s)'";]+)''', text):
+            check(url, file)
+    if file.name in ('app.js', 'review.js', 'sw.js', 'index.html'):
+        assert not re.search(r'''(?:href|src)\s*=\s*["']/|(?:fetch|register)\(\s*["']/''', text), file
+
+exams = json.loads((dist/'content/exams.json').read_text(encoding='utf-8-sig'))
+
+
+def walk(value):
+    if isinstance(value, str) and value.startswith('content/'):
+        check(value, dist/'index.html')
+    elif isinstance(value, list):
+        for item in value:
+            walk(item)
+    elif isinstance(value, dict):
+        for item in value.values():
+            walk(item)
+
+
+walk(exams)
+sw = (dist/'sw.js').read_text(encoding='utf-8')
+files = json.loads(re.search(r'const FILES=(\[.*\]);', sw).group(1))
+for name in files:
+    check(name, dist/'index.html')
+assert 'content/exam-core-a4.pdf' in files and '.nojekyll' in files
+assert not (dist/'downloads/stochastic-review-1.0.0.apk').exists()
+assert (dist/'downloads/stochastic-review-1.1.0.apk').is_file()
+assert not any('downloads/' in name for name in files)
+archive = root.parent/'output/随机过程复习台_离线版.zip'
+with zipfile.ZipFile(archive) as z:
+    assert z.testzip() is None
+    for file in dist.rglob('*'):
+        if file.is_file():
+            assert z.read('随机过程复习台/dist/'+file.relative_to(dist).as_posix()) == file.read_bytes(), file
+    entries = len(z.namelist())
+result = dict(relativeAssetTargets=len(checked), brokenPaths=0, rootAbsolutePaths=0,
+              cacheEntries=len(files), offlineZipEntries=entries, zipBytes=archive.stat().st_size,
+              zipMatchesDist=True, obsoleteApkRemoved=True)
+(root/'verification/static-audit.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+print(json.dumps(result))

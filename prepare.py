@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import hashlib
 from PIL import Image
 
 root=Path(__file__).parent
@@ -16,7 +17,11 @@ audio=json.loads((dist/'content/audio.json').read_text(encoding='utf-8-sig'))
 (dist/'content/bundle.js').write_text('window.EXAMS='+json.dumps(exams,ensure_ascii=False)+';\nwindow.AUDIO='+json.dumps(audio,ensure_ascii=False)+';\n',encoding='utf-8')
 (dist/'content/b5-sources.js').write_text('window.B5_SOURCES='+json.dumps(json.loads((root/'preset-sources.json').read_text(encoding='utf-8-sig')),ensure_ascii=False)+';\n',encoding='utf-8')
 files=[p.relative_to(dist).as_posix() for p in dist.rglob('*') if p.is_file() and p.name!='sw.js' and 'downloads' not in p.relative_to(dist).parts]
-cache="stochastic-b5-v2.2.0"
+digest=hashlib.sha256()
+for name in sorted(files):
+    digest.update(name.encode('utf-8'))
+    digest.update((dist/name).read_bytes())
+cache="stochastic-b5-v2.3.0-"+digest.hexdigest()[:12]
 (dist/'sw.js').write_text('''const CACHE='''+json.dumps(cache)+''';
 const FILES='''+json.dumps(['./']+files,ensure_ascii=False)+''';
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
