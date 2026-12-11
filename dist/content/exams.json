@@ -7251,5 +7251,890 @@
     "mathematicalCorrectionRecords": 37,
     "correctionRecords": 38,
     "note": "题目唯一计数按指定来源题号去重：2022课件重复与2020/2025同矩阵不另建题；跨年考点或不同条件同型题保留年份。79习题中8道沿用旧ID；跨practice及真题关联不破坏原ID。"
+  },
+  "audioPriorityBank": {
+    "sourceAudio": "2026年12月04日 17点37分.m4a（39分18秒，对应2024卷全卷讲解与期末总复习）",
+    "summary": "35:45–37:40录音总结：一般10选择＋10填空＋3～4大题；最后大题最固定为马尔科夫链，倒数第二大题优先准备第3、4章平稳性、均方微积分和遍历综合；前面练Wiener、Poisson、正态过程的分布与数字特征及条件期望。具体卷面题数仍以各年原卷为准。",
+    "curationNote": "P0为录音讲到的2024原题与总结指向的直接原型，P1为跨年/精选方法迁移；时间戳标示方法依据，不把迁移题说成录音逐题讲解。每题仅归一个主模块。",
+    "guide": "content/audio-priority-guide.md",
+    "modules": [
+      {
+        "id": "audio-m1-markov",
+        "title": "压轴最固定：马尔科夫链全套（建模→转移图→分类→平稳→遍历/极限＋多时刻概率）",
+        "timestamps": [
+          "14:49–18:53",
+          "22:54–28:50",
+          "36:14–36:35"
+        ],
+        "teacherCue": "录音总结将最后大题锁定在马氏链：一步矩阵、状态图、常返/瞬态/周期分类、平稳与极限分布；换球精讲补齐多时刻联合概率。",
+        "knowledgeIds": [
+          "markov-model",
+          "transition",
+          "classes",
+          "stationary-dist",
+          "limits"
+        ]
+      },
+      {
+        "id": "audio-m2-ch34",
+        "title": "倒数第二大题高频：第3、4章合考（平稳性＋均方连/导/积＋遍历性）",
+        "timestamps": [
+          "22:24–22:47",
+          "36:38–37:11"
+        ],
+        "teacherCue": "第三、四章结合是录音反复强调的综合主线：先求均值与相关，再判断宽/严平稳、均方性质和均值/相关遍历；倒数第二大题优先按此准备。",
+        "knowledgeIds": [
+          "stationarity",
+          "ms-continuity",
+          "ms-derivative",
+          "ms-integral",
+          "ergodic"
+        ]
+      },
+      {
+        "id": "audio-m3-poisson",
+        "title": "录音精讲难点与大题：泊松过程（独立增量、灯泡条件二项、指数混合与随机电报）",
+        "timestamps": [
+          "01:58–06:23",
+          "28:51–35:31",
+          "37:12–37:22"
+        ],
+        "teacherCue": "05:07点名指数混合泊松是选择题最难一题；灯泡近7分钟精讲状态转独立增量、到达事件与条件二项，34:22再次强调条件事件翻译。",
+        "knowledgeIds": [
+          "poisson",
+          "poisson-condition",
+          "arrival",
+          "random-sum"
+        ]
+      },
+      {
+        "id": "audio-m4-wiener-normal",
+        "title": "录音点名易错坑：维纳与正态过程（协方差矩阵、滑动定长 vs 固定起点增量、分布变换）",
+        "timestamps": [
+          "06:25–07:09",
+          "13:23–14:45",
+          "18:54–19:49",
+          "37:12–37:25"
+        ],
+        "teacherCue": "13:37提醒一定注意：滑动定长增量平稳但均方不可导，固定起点增量方差随t增长、不平稳；06:25及18:54提醒核对正态参数与协方差矩阵。",
+        "knowledgeIds": [
+          "wiener",
+          "overlap",
+          "increments",
+          "gaussian",
+          "transform"
+        ]
+      },
+      {
+        "id": "audio-m5-ms",
+        "title": "客观题重灾区：均方收敛、连续、可导、可积判据辨析",
+        "timestamps": [
+          "08:37–13:17",
+          "20:01–20:46"
+        ],
+        "teacherCue": "均方收敛、连续、可导、可积要分开；正态标签不能保证可积。小概率大取值必须算二阶误差：2024填空3的L²极限为1，误差趋0。",
+        "knowledgeIds": [
+          "convergence",
+          "ms-continuity",
+          "ms-derivative",
+          "ms-integral"
+        ]
+      },
+      {
+        "id": "audio-m6-foundation",
+        "title": "开篇必拿基础分：全期望联立、独立与互协方差/互相关、数字特征",
+        "timestamps": [
+          "00:00–01:55",
+          "07:13–08:32",
+          "37:25–37:32"
+        ],
+        "teacherCue": "开篇提醒概率基础也考：条件均值换成随机变量再取期望联立；独立推出零互协方差，非零均值时互相关不一定为0，数字特征与分布须会求。",
+        "knowledgeIds": [
+          "conditional",
+          "moments",
+          "covariance",
+          "process-moments",
+          "fdd"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "questionId": "exam2024-选择-9",
+        "moduleId": "audio-m1-markov",
+        "tier": "P0",
+        "order": 1,
+        "audioIds": [
+          "audio-markov-reachability"
+        ],
+        "timestamps": [
+          "14:49–17:27"
+        ],
+        "teacherReason": "录音原题：可达看某个多步概率为正，不要求一步有边；C项排版歧义按定义核对。"
+      },
+      {
+        "questionId": "exam2024-选择-10",
+        "moduleId": "audio-m1-markov",
+        "tier": "P0",
+        "order": 2,
+        "audioIds": [
+          "audio-finite-positive-chain"
+        ],
+        "timestamps": [
+          "17:32–18:53"
+        ],
+        "teacherReason": "录音原题：有限全正矩阵先判不可约和周期1，再说全正常返、唯一平稳及极限。"
+      },
+      {
+        "questionId": "exam2024-计算-5",
+        "moduleId": "audio-m1-markov",
+        "tier": "P0",
+        "order": 3,
+        "audioIds": [
+          "audio-urn-model",
+          "audio-markov-joint"
+        ],
+        "timestamps": [
+          "22:54–26:30",
+          "26:30–28:50"
+        ],
+        "teacherReason": "录音精讲：换球列状态与抽色事件，联合概率必须乘超几何初始概率及P²对应元素。"
+      },
+      {
+        "questionId": "exam2025-计算-5",
+        "moduleId": "audio-m1-markov",
+        "tier": "P0",
+        "order": 4,
+        "audioIds": [
+          "audio-final-priorities",
+          "audio-markov-reachability"
+        ],
+        "timestamps": [
+          "35:45–37:22",
+          "14:49–17:27"
+        ],
+        "teacherReason": "压轴直接原型：吸收链先分闭类与瞬态，再区分平稳族、初态相关极限与全链遍历；与ch5-24同矩阵只选此ID。"
+      },
+      {
+        "questionId": "exam2023-计算-6",
+        "moduleId": "audio-m1-markov",
+        "tier": "P0",
+        "order": 5,
+        "audioIds": [
+          "audio-final-priorities",
+          "audio-finite-positive-chain"
+        ],
+        "timestamps": [
+          "35:45–37:22",
+          "17:32–18:53"
+        ],
+        "teacherReason": "压轴直接原型：多闭类的平稳分布为各闭类平稳分布的凸组合，不能硬套唯一π。"
+      },
+      {
+        "questionId": "ch5-15",
+        "moduleId": "audio-m1-markov",
+        "tier": "P0",
+        "order": 6,
+        "audioIds": [
+          "audio-urn-model",
+          "audio-markov-joint"
+        ],
+        "timestamps": [
+          "22:54–26:30",
+          "26:30–28:50"
+        ],
+        "teacherReason": "换球直接原型：教材每盒2球、真题每盒3球，模型参数不同，不能照抄真题矩阵。"
+      },
+      {
+        "questionId": "ch5-6",
+        "moduleId": "audio-m1-markov",
+        "tier": "P0",
+        "order": 7,
+        "audioIds": [
+          "audio-urn-model",
+          "audio-markov-joint"
+        ],
+        "timestamps": [
+          "22:54–26:30",
+          "26:30–28:50"
+        ],
+        "teacherReason": "建模直接原型：天气状态顺序固定，给定初态不再乘初始概率，多步用矩阵乘法。"
+      },
+      {
+        "questionId": "ch5-8",
+        "moduleId": "audio-m1-markov",
+        "tier": "P0",
+        "order": 8,
+        "audioIds": [
+          "audio-markov-joint"
+        ],
+        "timestamps": [
+          "26:30–28:50"
+        ],
+        "teacherReason": "多时刻直接原型：第3次对第1次只有2步，对第0次才3步；四人与真题三人版分清。"
+      },
+      {
+        "questionId": "exam2022-计算-5",
+        "moduleId": "audio-m1-markov",
+        "tier": "P1",
+        "order": 9,
+        "audioIds": [
+          "audio-markov-reachability",
+          "audio-final-priorities"
+        ],
+        "timestamps": [
+          "14:49–17:27",
+          "35:45–37:22"
+        ],
+        "teacherReason": "跨年迁移：七状态链先找两个闭类，再用返回步数gcd分周期3与周期1。"
+      },
+      {
+        "questionId": "exam2025-填空-7",
+        "moduleId": "audio-m1-markov",
+        "tier": "P1",
+        "order": 10,
+        "audioIds": [
+          "audio-markov-joint"
+        ],
+        "timestamps": [
+          "26:30–28:50"
+        ],
+        "teacherReason": "跨年迁移：三人传球求P³对角元，计数路径时不能沿用四人参数。"
+      },
+      {
+        "questionId": "exam2021-计算-6",
+        "moduleId": "audio-m1-markov",
+        "tier": "P1",
+        "order": 11,
+        "audioIds": [
+          "audio-markov-reachability",
+          "audio-final-priorities"
+        ],
+        "timestamps": [
+          "14:49–17:27",
+          "35:45–37:22"
+        ],
+        "teacherReason": "跨年迁移：互通但非闭的类为瞬态；唯一平稳不意味着全状态都遍历。"
+      },
+      {
+        "questionId": "exam2020-综合-5",
+        "moduleId": "audio-m1-markov",
+        "tier": "P1",
+        "order": 12,
+        "audioIds": [
+          "audio-markov-joint",
+          "audio-urn-model"
+        ],
+        "timestamps": [
+          "26:30–28:50",
+          "22:54–26:30"
+        ],
+        "teacherReason": "跨年迁移：天气链的指定日期联合事件分段乘P²，第四天要按相隔4步。"
+      },
+      {
+        "questionId": "selected-ch5-3",
+        "moduleId": "audio-m1-markov",
+        "tier": "P1",
+        "order": 13,
+        "audioIds": [
+          "audio-final-priorities"
+        ],
+        "timestamps": [
+          "35:45–37:22"
+        ],
+        "teacherReason": "精选迁移：独立新增量保证马氏性，但分布随n变化时转移非齐次，不能硬写固定P。"
+      },
+      {
+        "questionId": "exam2024-计算-4",
+        "moduleId": "audio-m2-ch34",
+        "tier": "P0",
+        "order": 14,
+        "audioIds": [
+          "audio-chapter34-link"
+        ],
+        "timestamps": [
+          "22:24–22:47"
+        ],
+        "teacherReason": "录音原题：先算矩再判断；原题第一问实际求导数过程的矩，不能改答原过程或擅加高斯条件。"
+      },
+      {
+        "questionId": "exam2025-计算-4",
+        "moduleId": "audio-m2-ch34",
+        "tier": "P0",
+        "order": 15,
+        "audioIds": [
+          "audio-chapter34-link",
+          "audio-final-priorities"
+        ],
+        "timestamps": [
+          "22:24–22:47",
+          "35:45–37:22"
+        ],
+        "teacherReason": "综合直接原型：随机直流项在时间平均中保留；宽平稳不自动均值遍历。"
+      },
+      {
+        "questionId": "exam2022-计算-4",
+        "moduleId": "audio-m2-ch34",
+        "tier": "P1",
+        "order": 16,
+        "audioIds": [
+          "audio-chapter34-link"
+        ],
+        "timestamps": [
+          "22:24–22:47"
+        ],
+        "teacherReason": "跨年迁移：三角过程从m、R一路证明均方连导积及均值遍历，写出L²误差。"
+      },
+      {
+        "questionId": "exam2023-计算-5",
+        "moduleId": "audio-m2-ch34",
+        "tier": "P1",
+        "order": 17,
+        "audioIds": [
+          "audio-chapter34-link",
+          "audio-final-priorities"
+        ],
+        "timestamps": [
+          "22:24–22:47",
+          "35:45–37:22"
+        ],
+        "teacherReason": "跨年迁移：均值遍历与相关遍历分开；随机振幅平方保留，注意非零频率和参考系数勘误。"
+      },
+      {
+        "questionId": "exam2020-计算-4",
+        "moduleId": "audio-m2-ch34",
+        "tier": "P1",
+        "order": 18,
+        "audioIds": [
+          "audio-chapter34-link",
+          "audio-wiener-moments"
+        ],
+        "timestamps": [
+          "22:24–22:47",
+          "06:25–07:09"
+        ],
+        "teacherReason": "跨年迁移：时间变换W(e^t)才构成平稳OU，积分分布需算二重协方差积分。"
+      },
+      {
+        "questionId": "exam2020-计算-5",
+        "moduleId": "audio-m2-ch34",
+        "tier": "P1",
+        "order": 19,
+        "audioIds": [
+          "audio-chapter34-link",
+          "audio-ms-regularity"
+        ],
+        "timestamps": [
+          "22:24–22:47",
+          "08:37–13:17"
+        ],
+        "teacherReason": "跨年迁移：指数相关在原点有尖点，叠加光滑正弦仍均方不可导，但均值可遍历。"
+      },
+      {
+        "questionId": "selected-ch4-2",
+        "moduleId": "audio-m2-ch34",
+        "tier": "P1",
+        "order": 20,
+        "audioIds": [
+          "audio-chapter34-link",
+          "audio-final-priorities"
+        ],
+        "timestamps": [
+          "22:24–22:47",
+          "35:45–37:22"
+        ],
+        "teacherReason": "精选迁移：不相关且各自正态不等于联合高斯；缺少条件时只能证宽平稳。"
+      },
+      {
+        "questionId": "exam2024-选择-2",
+        "moduleId": "audio-m3-poisson",
+        "tier": "P0",
+        "order": 21,
+        "audioIds": [
+          "audio-random-interval"
+        ],
+        "timestamps": [
+          "01:58–05:30"
+        ],
+        "teacherReason": "录音最难选择原题：先给定指数间隔T，再对Poisson(λ₂T)积分；几何计数从0起。"
+      },
+      {
+        "questionId": "exam2024-选择-3",
+        "moduleId": "audio-m3-poisson",
+        "tier": "P0",
+        "order": 22,
+        "audioIds": [
+          "audio-poisson-rate"
+        ],
+        "timestamps": [
+          "05:31–06:23"
+        ],
+        "teacherReason": "录音原题：每分钟2次、2分钟参数为4，先核时间单位再算恰好3次。"
+      },
+      {
+        "questionId": "exam2024-计算-3",
+        "moduleId": "audio-m3-poisson",
+        "tier": "P0",
+        "order": 23,
+        "audioIds": [
+          "audio-bulb-increments",
+          "audio-bulb-conditional"
+        ],
+        "timestamps": [
+          "28:51–33:15",
+          "33:16–35:31"
+        ],
+        "teacherReason": "录音灯泡三步法：状态改独立增量；首只坏用等待时间；给总数4后N(1)≤1用条件二项得5/16。"
+      },
+      {
+        "questionId": "exam2025-计算-3",
+        "moduleId": "audio-m3-poisson",
+        "tier": "P0",
+        "order": 24,
+        "audioIds": [
+          "audio-bulb-increments",
+          "audio-final-priorities"
+        ],
+        "timestamps": [
+          "28:51–33:15",
+          "35:45–37:22"
+        ],
+        "teacherReason": "典型过程直接原型：随机电报用泊松母函数和独立增量求矩，再用相关积分求方差。"
+      },
+      {
+        "questionId": "exam2025-填空-3",
+        "moduleId": "audio-m3-poisson",
+        "tier": "P1",
+        "order": 25,
+        "audioIds": [
+          "audio-bulb-conditional"
+        ],
+        "timestamps": [
+          "33:16–35:31"
+        ],
+        "teacherReason": "跨年迁移：先把第1/2次到达约束翻译成计数事件，再拆不重叠增量。"
+      },
+      {
+        "questionId": "exam2020-计算-2",
+        "moduleId": "audio-m3-poisson",
+        "tier": "P1",
+        "order": 26,
+        "audioIds": [
+          "audio-bulb-conditional",
+          "audio-bulb-increments"
+        ],
+        "timestamps": [
+          "33:16–35:31",
+          "28:51–33:15"
+        ],
+        "teacherReason": "跨年迁移：给定总数先条件二项，解除条件后才得到独立泊松分流。"
+      },
+      {
+        "questionId": "exam2021-计算-3",
+        "moduleId": "audio-m3-poisson",
+        "tier": "P1",
+        "order": 27,
+        "audioIds": [
+          "audio-bulb-increments",
+          "audio-ms-regularity"
+        ],
+        "timestamps": [
+          "28:51–33:15",
+          "08:37–13:17"
+        ],
+        "teacherReason": "跨年迁移：故障条件概率用后段增量，指数无记忆性与泊松通常均方不可导分别核对。"
+      },
+      {
+        "questionId": "exam2023-选择-6",
+        "moduleId": "audio-m3-poisson",
+        "tier": "P1",
+        "order": 28,
+        "audioIds": [
+          "audio-bulb-conditional"
+        ],
+        "timestamps": [
+          "33:16–35:31"
+        ],
+        "teacherReason": "跨年迁移：已知总人数的性别数按强度比例条件二项，不能误用均匀分布。"
+      },
+      {
+        "questionId": "selected-ch2-17",
+        "moduleId": "audio-m3-poisson",
+        "tier": "P1",
+        "order": 29,
+        "audioIds": [
+          "audio-bulb-conditional"
+        ],
+        "timestamps": [
+          "33:16–35:31"
+        ],
+        "teacherReason": "精选迁移：从联合泊松概率推导条件二项；条件期望作用于N₂，不是事件N₂=k。"
+      },
+      {
+        "questionId": "exam2024-选择-4",
+        "moduleId": "audio-m4-wiener-normal",
+        "tier": "P0",
+        "order": 30,
+        "audioIds": [
+          "audio-wiener-moments"
+        ],
+        "timestamps": [
+          "06:25–07:09"
+        ],
+        "teacherReason": "录音原题：Wiener增量均值0，方差是σ²乘时间差，不能只写正态两个字。"
+      },
+      {
+        "questionId": "exam2024-选择-8",
+        "moduleId": "audio-m4-wiener-normal",
+        "tier": "P0",
+        "order": 31,
+        "audioIds": [
+          "audio-wiener-window"
+        ],
+        "timestamps": [
+          "13:23–14:45"
+        ],
+        "teacherReason": "录音易错原题：滑动定长增量平稳，固定起点增量不平稳；两者均方不可导。"
+      },
+      {
+        "questionId": "exam2024-填空-1",
+        "moduleId": "audio-m4-wiener-normal",
+        "tier": "P0",
+        "order": 32,
+        "audioIds": [
+          "audio-wiener-moments"
+        ],
+        "timestamps": [
+          "18:54–19:49",
+          "06:25–07:09"
+        ],
+        "teacherReason": "录音回讲原题18:54–19:49：题设σ²=1，协方差矩阵为[[2,2],[2,3]]，不是参考解的4倍。"
+      },
+      {
+        "questionId": "exam2024-填空-2",
+        "moduleId": "audio-m4-wiener-normal",
+        "tier": "P0",
+        "order": 33,
+        "audioIds": [
+          "audio-wiener-moments"
+        ],
+        "timestamps": [
+          "19:51–20:01",
+          "06:25–07:09"
+        ],
+        "teacherReason": "录音19:51–20:01简讲直接原题：正态线性组合还要算均值与方差，交叉相关不能漏。"
+      },
+      {
+        "questionId": "exam2022-填空-7",
+        "moduleId": "audio-m4-wiener-normal",
+        "tier": "P1",
+        "order": 34,
+        "audioIds": [
+          "audio-wiener-window"
+        ],
+        "timestamps": [
+          "13:23–14:45"
+        ],
+        "teacherReason": "跨年迁移：W不平稳、固定长度移动增量严/宽平稳，原参考把两个结论颠倒。"
+      },
+      {
+        "questionId": "exam2023-计算-3",
+        "moduleId": "audio-m4-wiener-normal",
+        "tier": "P1",
+        "order": 35,
+        "audioIds": [
+          "audio-final-priorities"
+        ],
+        "timestamps": [
+          "35:45–37:22"
+        ],
+        "teacherReason": "跨年迁移：录音总结要求会求分布；指数变换先固定t，再写支撑y>t和Jacobian。"
+      },
+      {
+        "questionId": "exam2023-计算-4",
+        "moduleId": "audio-m4-wiener-normal",
+        "tier": "P1",
+        "order": 36,
+        "audioIds": [
+          "audio-wiener-moments"
+        ],
+        "timestamps": [
+          "06:25–07:09"
+        ],
+        "teacherReason": "跨年迁移：两时刻Wiener先算min(s,t)矩阵，再写联合密度及特征函数。"
+      },
+      {
+        "questionId": "exam2025-填空-2",
+        "moduleId": "audio-m4-wiener-normal",
+        "tier": "P1",
+        "order": 37,
+        "audioIds": [
+          "audio-wiener-moments",
+          "audio-final-priorities"
+        ],
+        "timestamps": [
+          "06:25–07:09",
+          "35:45–37:22"
+        ],
+        "teacherReason": "跨年迁移：随机直线任意线性组合仍正态，但高维协方差可能奇异，无普通高维密度。"
+      },
+      {
+        "questionId": "selected-ch2-6",
+        "moduleId": "audio-m4-wiener-normal",
+        "tier": "P1",
+        "order": 38,
+        "audioIds": [
+          "audio-wiener-moments",
+          "audio-independent-cross"
+        ],
+        "timestamps": [
+          "06:25–07:09",
+          "07:13–08:32"
+        ],
+        "teacherReason": "精选迁移：独立随机漂移加Wiener先消去交叉项，再由st+σ²min(s,t)求分布。"
+      },
+      {
+        "questionId": "exam2024-选择-6",
+        "moduleId": "audio-m5-ms",
+        "tier": "P0",
+        "order": 39,
+        "audioIds": [
+          "audio-ms-regularity"
+        ],
+        "timestamps": [
+          "08:37–13:17"
+        ],
+        "teacherReason": "录音原题：正态性本身不能保证均方Riemann可积，必须检查相关函数等条件。"
+      },
+      {
+        "questionId": "exam2024-选择-7",
+        "moduleId": "audio-m5-ms",
+        "tier": "P0",
+        "order": 40,
+        "audioIds": [
+          "audio-ms-regularity"
+        ],
+        "timestamps": [
+          "08:37–13:17"
+        ],
+        "teacherReason": "录音原题：均方收敛推出依概率收敛；Poisson与Wiener均方连续但不可导。"
+      },
+      {
+        "questionId": "exam2024-填空-3",
+        "moduleId": "audio-m5-ms",
+        "tier": "P0",
+        "order": 41,
+        "audioIds": [
+          "audio-l2-calculation"
+        ],
+        "timestamps": [
+          "20:01–20:46"
+        ],
+        "teacherReason": "录音原题：算E|Xₙ−1|²=(n−1)²/n³→0，均方极限是1，不是0。"
+      },
+      {
+        "questionId": "exam2024-填空-4",
+        "moduleId": "audio-m5-ms",
+        "tier": "P0",
+        "order": 42,
+        "audioIds": [
+          "audio-ms-regularity"
+        ],
+        "timestamps": [
+          "20:48–21:07",
+          "08:37–13:17"
+        ],
+        "teacherReason": "录音20:48–21:07简讲直接原题：积分期望与平方积分期望分开，后者对R(t,t)积分。"
+      },
+      {
+        "questionId": "exam2024-填空-6",
+        "moduleId": "audio-m5-ms",
+        "tier": "P0",
+        "order": 43,
+        "audioIds": [
+          "audio-ms-regularity"
+        ],
+        "timestamps": [
+          "21:16–21:35",
+          "08:37–13:17"
+        ],
+        "teacherReason": "录音21:16–21:35简讲直接原题：原过程和导数互相关对第二时刻求导，核对时差符号。"
+      },
+      {
+        "questionId": "exam2022-填空-8",
+        "moduleId": "audio-m5-ms",
+        "tier": "P1",
+        "order": 44,
+        "audioIds": [
+          "audio-ms-regularity"
+        ],
+        "timestamps": [
+          "08:37–13:17"
+        ],
+        "teacherReason": "跨年迁移：零均值平稳过程积分方差为2∫(T−u)R(u)du，不是只积对角。"
+      },
+      {
+        "questionId": "exam2021-计算-4",
+        "moduleId": "audio-m5-ms",
+        "tier": "P1",
+        "order": 45,
+        "audioIds": [
+          "audio-wiener-window",
+          "audio-ms-regularity"
+        ],
+        "timestamps": [
+          "13:23–14:45",
+          "08:37–13:17"
+        ],
+        "teacherReason": "跨年迁移：滑动积分可导，导数为定长Wiener增量；积分后的过程和导数平稳性不同。"
+      },
+      {
+        "questionId": "exam2025-填空-8",
+        "moduleId": "audio-m5-ms",
+        "tier": "P1",
+        "order": 46,
+        "audioIds": [
+          "audio-l2-calculation"
+        ],
+        "timestamps": [
+          "20:01–20:46"
+        ],
+        "teacherReason": "跨年迁移：小概率从n⁻³改为n⁻⁴仍要重算二阶误差，不可只看样本取值。"
+      },
+      {
+        "questionId": "selected-ch3-3",
+        "moduleId": "audio-m5-ms",
+        "tier": "P1",
+        "order": 47,
+        "audioIds": [
+          "audio-ms-regularity"
+        ],
+        "timestamps": [
+          "08:37–13:17"
+        ],
+        "teacherReason": "精选迁移：指数协方差原点尖点使差商二阶矩发散，连续可积不代表可导。"
+      },
+      {
+        "questionId": "exam2025-选择-6",
+        "moduleId": "audio-m5-ms",
+        "tier": "P1",
+        "order": 48,
+        "audioIds": [
+          "audio-ms-regularity"
+        ],
+        "timestamps": [
+          "08:37–13:17"
+        ],
+        "teacherReason": "跨年迁移：均方连续是二阶平均意义，不等于每条样本路径都连续。"
+      },
+      {
+        "questionId": "exam2024-选择-1",
+        "moduleId": "audio-m6-foundation",
+        "tier": "P0",
+        "order": 49,
+        "audioIds": [
+          "audio-total-expectation"
+        ],
+        "timestamps": [
+          "00:00–01:55"
+        ],
+        "teacherReason": "录音开篇原题：先将条件期望里的小写换大写，再两边取期望联立得EX=3、EY=−1。"
+      },
+      {
+        "questionId": "exam2024-选择-5",
+        "moduleId": "audio-m6-foundation",
+        "tier": "P0",
+        "order": 50,
+        "audioIds": [
+          "audio-independent-cross"
+        ],
+        "timestamps": [
+          "07:13–08:32"
+        ],
+        "teacherReason": "录音原题：独立推出互协方差0，互相关等于均值乘积，非零均值时不一定0。"
+      },
+      {
+        "questionId": "exam2022-选择-1",
+        "moduleId": "audio-m6-foundation",
+        "tier": "P1",
+        "order": 51,
+        "audioIds": [
+          "audio-total-expectation"
+        ],
+        "timestamps": [
+          "00:00–01:55"
+        ],
+        "teacherReason": "跨年迁移：换了条件均值系数仍先用全期望化二元方程，不把条件均值当样本恒等式。"
+      },
+      {
+        "questionId": "exam2025-选择-1",
+        "moduleId": "audio-m6-foundation",
+        "tier": "P1",
+        "order": 52,
+        "audioIds": [
+          "audio-total-expectation"
+        ],
+        "timestamps": [
+          "00:00–01:55"
+        ],
+        "teacherReason": "跨年迁移：随机样本量先条件化成已知项数，后对样本量再取期望。"
+      },
+      {
+        "questionId": "selected-ch1-1",
+        "moduleId": "audio-m6-foundation",
+        "tier": "P1",
+        "order": 53,
+        "audioIds": [
+          "audio-independent-cross",
+          "audio-final-priorities"
+        ],
+        "timestamps": [
+          "07:13–08:32",
+          "35:45–37:22"
+        ],
+        "teacherReason": "精选迁移：按同一条样本算两时刻乘积再平均，不能把两个时刻重新独立抽样。"
+      },
+      {
+        "questionId": "selected-ch1-5",
+        "moduleId": "audio-m6-foundation",
+        "tier": "P1",
+        "order": 54,
+        "audioIds": [
+          "audio-independent-cross"
+        ],
+        "timestamps": [
+          "07:13–08:32"
+        ],
+        "teacherReason": "精选迁移：随机直线协方差展开四项，题设Cov(ξ,η)=2，不能擅自设独立。"
+      },
+      {
+        "questionId": "exam2021-计算-2",
+        "moduleId": "audio-m6-foundation",
+        "tier": "P1",
+        "order": 55,
+        "audioIds": [
+          "audio-final-priorities",
+          "audio-independent-cross"
+        ],
+        "timestamps": [
+          "35:45–37:22",
+          "07:13–08:32"
+        ],
+        "teacherReason": "跨年迁移：随机平移直线两时刻共用同一个Y，联合分布不能按边缘相乘。"
+      },
+      {
+        "questionId": "selected-ch1-6",
+        "moduleId": "audio-m6-foundation",
+        "tier": "P1",
+        "order": 56,
+        "audioIds": [
+          "audio-final-priorities"
+        ],
+        "timestamps": [
+          "35:45–37:22"
+        ],
+        "teacherReason": "精选迁移：数字特征按同一个随机系数积分；一维密度先确定支撑与反变换。"
+      }
+    ]
   }
 }

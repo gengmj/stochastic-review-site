@@ -19,7 +19,12 @@
       "formula": "E(Y)=-E(X)+2,\\quad E(X)=E(Y)+4\\quad\\Rightarrow\\quad E(X)=3,\\ E(Y)=-1",
       "exam_reference": "2024卷·选择1",
       "review_note": "",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2024-选择-1",
+        "exam2022-选择-1",
+        "exam2025-选择-1"
+      ]
     },
     {
       "id": "audio-random-interval",
@@ -31,7 +36,10 @@
       "formula": "P(K=k)=\\int_0^\\infty\\frac{(\\lambda_2t)^k}{k!}e^{-\\lambda_2t}\\lambda_1e^{-\\lambda_1t}dt=\\frac{\\lambda_1\\lambda_2^k}{(\\lambda_1+\\lambda_2)^{k+1}},\\ k\\ge0",
       "exam_reference": "2024卷·选择2",
       "review_note": "几何分布这里从0计数；不要套从1开始的另一种定义。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2024-选择-2"
+      ]
     },
     {
       "id": "audio-poisson-rate",
@@ -43,7 +51,10 @@
       "formula": "N(2)\\sim\\operatorname{Pois}(4),\\qquad P(N(2)=3)=\\frac{4^3}{3!}e^{-4}=\\frac{32}{3}e^{-4}",
       "exam_reference": "2024卷·选择3",
       "review_note": "",
-      "priority": "basic"
+      "priority": "basic",
+      "relatedQuestionIds": [
+        "exam2024-选择-3"
+      ]
     },
     {
       "id": "audio-wiener-moments",
@@ -55,7 +66,16 @@
       "formula": "W(t_2)-W(t_1)\\sim N(0,\\sigma^2(t_2-t_1)),\\quad \\operatorname{Cov}(W(s),W(t))=\\sigma^2\\min(s,t)",
       "exam_reference": "2024卷·选择4、填空1",
       "review_note": "填空1 σ²=1，(W(2),W(3)) 的协方差矩阵为 [[2,2],[2,3]]；相关的回讲位于18:54–19:49。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2020-计算-4",
+        "exam2024-选择-4",
+        "exam2024-填空-1",
+        "exam2024-填空-2",
+        "exam2023-计算-4",
+        "exam2025-填空-2",
+        "selected-ch2-6"
+      ]
     },
     {
       "id": "audio-independent-cross",
@@ -67,7 +87,14 @@
       "formula": "R_{XY}(s,t)=E[X(s)Y(t)]=m_X(s)m_Y(t),\\qquad C_{XY}(s,t)=0",
       "exam_reference": "2024卷·选择5",
       "review_note": "",
-      "priority": "basic"
+      "priority": "basic",
+      "relatedQuestionIds": [
+        "selected-ch2-6",
+        "exam2024-选择-5",
+        "selected-ch1-1",
+        "selected-ch1-5",
+        "exam2021-计算-2"
+      ]
     },
     {
       "id": "audio-ms-regularity",
@@ -79,7 +106,19 @@
       "formula": "X_n\\xrightarrow{L^2}X\\Rightarrow X_n\\xrightarrow{P}X;\\qquad E|X(t+h)-X(t)|^2\\to0",
       "exam_reference": "2024卷·选择6、7",
       "review_note": "连续相关函数给出均方连续，并可用于有限闭区间上的均方可积判断；不能反向把各种正则性当成同义词。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2020-计算-5",
+        "exam2021-计算-3",
+        "exam2024-选择-6",
+        "exam2024-选择-7",
+        "exam2024-填空-4",
+        "exam2024-填空-6",
+        "exam2022-填空-8",
+        "exam2021-计算-4",
+        "selected-ch3-3",
+        "exam2025-选择-6"
+      ]
     },
     {
       "id": "audio-wiener-window",
@@ -91,7 +130,12 @@
       "formula": "X(t)=W(t+a)-W(t):\\ R_X(\\tau)=(a-|\\tau|)_+;\\qquad Y(t)=W(t+b)-W(b):\\operatorname{Var}Y(t)=t",
       "exam_reference": "2024卷·选择8",
       "review_note": "标准Wiener下，X严格平稳；Y是以0为初值的标准Wiener过程，不平稳；二者均方不可导。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2024-选择-8",
+        "exam2022-填空-7",
+        "exam2021-计算-4"
+      ]
     },
     {
       "id": "audio-markov-reachability",
@@ -103,7 +147,13 @@
       "formula": "i\\to j\\iff\\exists n\\ge0:\\ (P^n)_{ij}>0;\\qquad i\\text{常返且 }i\\to j\\Rightarrow j\\to i",
       "exam_reference": "2024卷·选择9",
       "review_note": "原卷选择9的C项存在排版歧义，复习以定义及 A 项表达的结论为准。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2024-选择-9",
+        "exam2025-计算-5",
+        "exam2022-计算-5",
+        "exam2021-计算-6"
+      ]
     },
     {
       "id": "audio-finite-positive-chain",
@@ -115,7 +165,11 @@
       "formula": "p_{ij}>0\\ (\\forall i,j)\\Rightarrow\\text{不可约、非周期、全部正常返};\\qquad \\pi P=\\pi,\\ \\sum_i\\pi_i=1",
       "exam_reference": "2024卷·选择10",
       "review_note": "平稳分布唯一并有极限分布；若只知道“存在平稳分布”，不能倒推出所有上述结构。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2024-选择-10",
+        "exam2023-计算-6"
+      ]
     },
     {
       "id": "audio-l2-calculation",
@@ -127,7 +181,11 @@
       "formula": "P(X_n=n)=n^{-3},\\ P(X_n=1)=1-n^{-3}:\\quad E|X_n-1|^2=\\frac{(n-1)^2}{n^3}\\to0",
       "exam_reference": "2024卷·填空3",
       "review_note": "本题直接得到 L² 极限为1，独立性不是这条直接计算所必需的。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2024-填空-3",
+        "exam2025-填空-8"
+      ]
     },
     {
       "id": "audio-chapter34-link",
@@ -139,7 +197,16 @@
       "formula": "X(t)=A\\sin t+B\\cos t,\\quad E(A)=E(B)=E(AB)=0,\\ E(A^2)=E(B^2)=v:\\quad m_X=0,\\ R_X(s,t)=v\\cos(t-s)",
       "exam_reference": "2024卷·计算四",
       "review_note": "题目只给二阶条件，不能额外假设A、B正态或独立；本题均方连续、可微、可积且均值均方遍历。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2024-计算-4",
+        "exam2025-计算-4",
+        "exam2022-计算-4",
+        "exam2023-计算-5",
+        "exam2020-计算-4",
+        "exam2020-计算-5",
+        "selected-ch4-2"
+      ]
     },
     {
       "id": "audio-urn-model",
@@ -151,7 +218,13 @@
       "formula": "p_{i,i+1}=\\frac{(3-i)(2-i)}9,\\quad p_{i,i-1}=\\frac{i(i+1)}9;\\qquad \\pi=(1/5,3/5,1/5)",
       "exam_reference": "2024卷·计算五(1)(2)(4)",
       "review_note": "本例有限、不可约且各状态有自环，故非周期、全为正常返态；证明遍历不能只写“解出π”。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2024-计算-5",
+        "ch5-15",
+        "ch5-6",
+        "exam2020-综合-5"
+      ]
     },
     {
       "id": "audio-markov-joint",
@@ -163,7 +236,15 @@
       "formula": "P(X_0=1,X_2=2,X_3=1)=P(X_0=1)(P^2)_{12}p_{21}=\\frac35\\cdot\\frac{16}{81}\\cdot\\frac23=\\frac{32}{405}",
       "exam_reference": "2024卷·计算五(3)",
       "review_note": "随机分盒的初始概率为超几何分布：P(X₀=i)=C(2,i)C(4,3−i)/C(6,3)。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2024-计算-5",
+        "ch5-15",
+        "ch5-6",
+        "ch5-8",
+        "exam2025-填空-7",
+        "exam2020-综合-5"
+      ]
     },
     {
       "id": "audio-bulb-increments",
@@ -175,7 +256,13 @@
       "formula": "P(N(1)=1,N(4)=3)=P(N(1)=1)P(N(4)-N(1)=2)=36e^{-8}",
       "exam_reference": "2024卷·计算三(1)(2)",
       "review_note": "从上午5点计时；第一只灯泡6–7点坏的概率为 P(1<T₁≤2)=e⁻²−e⁻⁴。N(t)数“已用坏”的只数，不包括当前仍在工作的灯泡。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2024-计算-3",
+        "exam2025-计算-3",
+        "exam2020-计算-2",
+        "exam2021-计算-3"
+      ]
     },
     {
       "id": "audio-bulb-conditional",
@@ -187,7 +274,14 @@
       "formula": "N(1)\\mid N(2)=4\\sim\\operatorname{Bin}(4,1/2),\\qquad P(T_2\\in(1,2]\\mid N(2)=4)=\\frac{\\binom40+\\binom41}{2^4}=\\frac5{16}",
       "exam_reference": "2024卷·计算三(3)",
       "review_note": "到达时刻和计数事件转换：{Tₖ≤t}={N(t)≥k}；不能把“第二只在区间内坏”误写成“区间恰好坏两只”。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2024-计算-3",
+        "exam2025-填空-3",
+        "exam2020-计算-2",
+        "exam2023-选择-6",
+        "selected-ch2-17"
+      ]
     },
     {
       "id": "audio-final-priorities",
@@ -199,7 +293,23 @@
       "formula": "\\text{分布与数字特征}\\ \\longrightarrow\\ \\text{均方性质}\\ \\longrightarrow\\ \\text{平稳与遍历};\\quad P\\longrightarrow\\text{状态图/分类}\\longrightarrow\\pi",
       "exam_reference": "音频35:45–37:22·整套题复习总结",
       "review_note": "这是这次真题讲解的重点归纳，具体题型同时与2024、2025两卷对照。",
-      "priority": "core"
+      "priority": "core",
+      "relatedQuestionIds": [
+        "exam2025-计算-5",
+        "exam2023-计算-6",
+        "exam2022-计算-5",
+        "exam2021-计算-6",
+        "selected-ch5-3",
+        "exam2025-计算-4",
+        "exam2023-计算-5",
+        "selected-ch4-2",
+        "exam2025-计算-3",
+        "exam2023-计算-3",
+        "exam2025-填空-2",
+        "selected-ch1-1",
+        "exam2021-计算-2",
+        "selected-ch1-6"
+      ]
     }
   ],
   "b5_recommendation": [

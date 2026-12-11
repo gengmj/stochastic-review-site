@@ -1,7 +1,8 @@
 const {chromium}=require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright');
 const assert=require('node:assert/strict');
+const {monitor}=require('./verification_helpers.cjs');
 (async()=>{const browser=await chromium.launch({headless:true,channel:'msedge'});try{
-const page=await browser.newPage({viewport:{width:390,height:844}});
+const page=await browser.newPage({viewport:{width:390,height:844}}),clean=await monitor(page);
 await page.goto(process.env.REVIEW_URL);await page.locator('#ai-settings-btn').click();
 assert.equal(await page.locator('#ai-provider').inputValue(),'deepseek');
 await page.locator('#ai-key').fill('dummy-key');await page.locator('#ai-provider').selectOption('siliconflow');
@@ -18,5 +19,5 @@ await page.locator('#ai-question').fill('怎么求期望');await page.locator('#
 assert.equal(sent.model,'gpt-5-mini');assert.equal(sent.max_completion_tokens,4000);assert.ok(!('max_tokens'in sent));
 await page.locator('#ai-settings-btn').click();await page.locator('#ai-url').fill('https://example.test/v1');assert.equal(await page.locator('#ai-key').inputValue(),'');assert.equal(await page.locator('#ai-provider').inputValue(),'custom');
 await page.screenshot({path:'verification/reference-v2/ai-selection-mobile.png',fullPage:true});
-assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);console.log('AI provider/model choices, explicit model fetch, key separation and mocked request passed.');
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);await clean();console.log('AI provider/model choices, explicit model fetch, key separation and mocked request passed.');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

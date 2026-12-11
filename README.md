@@ -15,6 +15,36 @@
 
 参考仓库：[optimization-review-site](https://github.com/4lhya/optimization-review-site)。AI接口结构核对：[DeepSeek首个API调用](https://api-docs.deepseek.com/)。现提供浏览器版与安卓离线 APK，界面和 B5 方案格式共用。
 
+## 🎙️ 按录音重点题库
+
+完整39分18秒、941段转写与16条核对摘要共同定位，精选 **56道唯一题ID（P0 25、P1 31）**。P0为录音原题与直接原型，P1为跨年同型迁移；每题附录音时间、入选理由和现有解析/勘误。
+
+| 优先顺序 | P0 | P1 |
+| --- | ---: | ---: |
+| 马氏链压轴全套 | 8 | 5 |
+| 第3、4章综合 | 2 | 5 |
+| 泊松、灯泡与随机电报 | 4 | 5 |
+| Wiener、正态与分布变换 | 4 | 5 |
+| 均方判据与微积分 | 5 | 5 |
+| 全期望、独立与数字特征 | 2 | 6 |
+
+- **考前重点突击**：按上述6模块先刷P0、再补P1；每模块可单独自测。
+- **题目驱动**：来源筛选前两项为“录音重点题库”和“录音P0”；阅读区显示录音定位及教师提示。
+- **练习与限时模考**：增加P0核心专项、P0+P1全套迁移练，复用计时、草稿保存及交卷自评。
+- **音频重点**：16段均可直达关联题，顶部可打开完整题库或启动P0自测。
+- 独立清单：[随机过程_按录音重点题库.md](dist/content/audio-priority-guide.md)，同时生成至 `F:\sjgc\output\随机过程_按录音重点题库.md`。
+
+人工精选源为 `build_audio_bank.py`；`prepare.py`会校验ID并同步生成 `exams.json`中的`audioPriorityBank`、音频关联、清单、bundle和缓存版本。录音题库发布验收：
+
+```powershell
+E:\anaconda\python.exe prepare.py
+E:\anaconda\python.exe package_offline.py
+E:\anaconda\python.exe audit_static.py
+node verify_audio_release.cjs
+```
+
+浏览器总验收在 `/stochastic-review-site/` 子路径依次运行8份Playwright脚本，覆盖原交互、预排版、来源、打印、AI模拟及新录音工作流；结束始终关闭服务。录音专项实际打开56题解析、点击全部78条音频关联、检查10次专项启动和手机四视图。结果在忽略的`verification/`目录。
+
 ## 安装到安卓手机 / 平板
 
 下载网页顶部“安卓离线版”或 `dist/downloads/stochastic-review-1.1.0.apk`，允许当前来源安装应用后打开。可覆盖安装旧版保留数据，升级前建议备份。Android 7.0+，无需登录，复习资料、公式字体和原题内置；AI 可选联网。双面 B5 自动保存在设备内，“备份方案”可存 JSON 并转移设备；“打印 / 存为 PDF”使用系统打印的“另存为 PDF”，预设 ISO B5。卸载或清除数据前务必备份。详细使用和可复现构建见 [android/README.md](android/README.md)。

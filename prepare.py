@@ -2,9 +2,11 @@ from pathlib import Path
 import json
 import hashlib
 from PIL import Image
+from build_audio_bank import build as build_audio_bank
 
 root=Path(__file__).parent
 dist=root/'dist'
+build_audio_bank()
 hw=dist/'content/homework'; hw.mkdir(parents=True,exist_ok=True)
 for p in [36,37,38,81,82,83,84,119,120,182,183,184]:
     source=Path(f'F:/sjgc/.study/textbook_pages/p{p}.png') if p<180 else Path(f'F:/sjgc/.study/chapter4_homework/page-{p}.png')
