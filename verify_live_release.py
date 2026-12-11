@@ -9,7 +9,9 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).parent
 BASE = 'https://gengmj.github.io/stochastic-review-site/'
 PATHS = ['', 'content/bundle.js', 'review.js', 'app.js', 'review.css',
-         'content/exams.json', 'content/audio.json', 'content/audio-priority-guide.md', 'sw.js']
+         'content/exams.json', 'content/audio.json', 'content/audio-priority-guide.md',
+         'content/audio-transcript.md', 'content/audio-transcript-raw.txt',
+         'content/audio-transcript.json', 'sw.js']
 
 
 def verify():

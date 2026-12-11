@@ -119,7 +119,52 @@ function showQuestion(id){let q=selection.find(x=>x.id===id)||(E.selectedExercis
 function renderAudio(){
  $('#main').innerHTML=heading('LISTEN → DISTILL → VERIFY','讲题音频精华','提炼教师的解题入口与易错点，按真题校正数学符号。')+`<div class="content-page"><section class="audio-bank-banner"><h2>🎙️ 按录音重点题库 · ${E.audioPriorityBank.items.length}题</h2><p>${esc(E.audioPriorityBank.summary)}</p><div class="article-actions"><button class="btn primary" data-audio-filter="audio-core">打开完整录音重点题库</button><button class="btn" data-audio-start="P0">录音 P0 专项自测 · ${E.audioPriorityBank.items.filter(i=>i.tier==='P0').length}题</button><a class="btn" href="${E.audioPriorityBank.guide}" download="随机过程_按录音重点题库.md">下载复习清单</a></div></section><div class="audio-controls"><div class="section-heading"><h3>本地音频 · ${esc(A.display_duration||'39分18秒')}</h3><span>录音不会上传</span></div><p class="source-label">${esc(A.matched_exam||'对应卷待处理确认')}。${esc(A.transcription_note||'音频重点处理中，尚未把未核对的内容加入资料库。')}</p><label class="source-label">选择原始 m4a 文件可按时间定位播放：<input id="local-audio" type="file" accept="audio/*"></label><audio id="audio-player" controls ${audioURL?`src="${audioURL}"`:''}></audio></div>${(A.highlights||[]).map(h=>`<section class="audio-note" data-audio-id="${esc(h.id)}"><button class="text-btn timestamp" data-seek="${h.start}">${esc(h.timestamp||formatTime(h.start))} · 定位播放</button><h3>${esc(h.title)}</h3><p>${textHTML(h.summary)}</p>${h.formula?`<div class="formula-box">${textHTML('$'+h.formula+'$')}</div>`:''}${h.review_note?`<p class="source-label">核对：${textHTML(h.review_note)}</p>`:''}<div class="source-label">${esc(h.exam_reference||'')}</div><div class="audio-related-questions" aria-label="本段关联题目">${(h.relatedQuestionIds||[]).map(id=>{const q=window.reviewStudio?.questions.find(q=>q.id===id),item=E.audioPriorityBank.items.find(i=>i.questionId===id);return `<button data-question="${esc(id)}">${esc(item.tier)} · ${esc(q?.label||id)}</button>`;}).join('')}</div><button class="text-btn" data-add="${esc(h.id)}">加入纸上重点</button></section>`).join('')||'<div class="notice">音频尚未完成提炼；不以机器猜测代替实际讲解。</div>'}</div>`;
  $('#local-audio').onchange=e=>{let file=e.target.files[0];if(!file)return;if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(file);$('#audio-player').src=audioURL;toast('已载入本地音频，不会上传');};
- $$('[data-seek]').forEach(b=>b.onclick=()=>{let audio=$('#audio-player');if(!audioURL){toast('请先选择原始音频文件');$('#local-audio').focus();return;}audio.currentTime=Number(b.dataset.seek);audio.play().catch(()=>toast('请点击播放器的播放按钮'));});bindContent($('#main'));math($('#main'));
+ $('#main .content-page').insertAdjacentHTML('beforeend',transcriptPanel());
+ bindTranscript();
+ $('#main').onclick=e=>{const b=e.target.closest('[data-seek]');if(!b)return;let audio=$('#audio-player');if(!audioURL){toast('请先选择原始音频文件');$('#local-audio').focus();return;}audio.currentTime=Number(b.dataset.seek);audio.play().catch(()=>toast('请点击播放器的播放按钮'));};bindContent($('#main'));math($('#main'));
+}
+function transcriptPanel(){
+ const t=window.AUDIO_TRANSCRIPT;
+ if(!t)return '<div class="notice">完整文字稿暂不可用。</div>';
+ return `<section class="audio-transcript" aria-labelledby="transcript-title"><h2 id="transcript-title">完整录音文字稿（39分18秒 · 全程校对）</h2><p class="source-label">${esc(t.note)}</p><div class="article-actions"><a class="btn" href="content/audio-transcript.md" download="随机过程_39分18秒讲题录音完整文字稿.md">下载校对完整版 Markdown</a><a class="btn" href="content/audio-transcript-raw.txt" download="随机过程_原始机转941段.txt">下载原始机转 941 段</a></div><div class="transcript-modes" role="group" aria-label="文字稿版本"><button class="btn" data-transcript-mode="proofread" aria-pressed="true">校对可读版（按题分段）</button><button class="btn" data-transcript-mode="raw" aria-pressed="false">原始机转逐行版（对照查错）</button></div><label class="transcript-search-label" for="transcript-search">搜索录音文字稿</label><input id="transcript-search" type="search" placeholder="搜索录音文字稿关键词…" autocomplete="off"><p id="transcript-status" class="source-label" role="status" aria-live="polite"></p><div id="transcript-sections">${t.sections.map(s=>`<article class="transcript-section" id="${esc(s.id)}" data-transcript-section="${esc(s.id)}"><button class="text-btn timestamp" data-seek="${s.start}">[${esc(s.timestamp.split('–')[0])}] 定位播放</button><span class="source-label"> → ${esc(s.timestamp.split('–')[1])} · 原始段 ${s.rawStartIdx+1}–${s.rawEndIdx+1}</span><h3>${esc(s.title)}</h3><p class="source-label">${esc(s.examRef)}</p>${s.text.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}${s.annotation?`<aside class="transcript-annotation"><strong>校注（非教师引语）</strong><p>${esc(s.annotation)}</p></aside>`:''}</article>`).join('')}</div><div id="transcript-raw" hidden></div><p id="transcript-empty" class="notice" hidden>没有匹配的文字，请换个关键词。</p></section>`;
+}
+function bindTranscript(){
+ const t=window.AUDIO_TRANSCRIPT;if(!t)return;
+ const panel=$('.audio-transcript'),search=$('#transcript-search'),status=$('#transcript-status');
+ let mode='proofread',rawLines=null,loading=null,rawSource='';
+ const bundledRaw=()=>t.rawSegments.map(s=>`[${String(Math.floor(s.start/60)).padStart(2,'0')}:${String(Math.floor(s.start%60)).padStart(2,'0')}] ${s.text}`);
+ const filter=()=>{
+  if(!panel.isConnected)return;
+  const query=search.value.trim().toLocaleLowerCase(),isRaw=mode==='raw';
+  $('#transcript-sections').hidden=isRaw;$('#transcript-raw').hidden=!isRaw;
+  panel.querySelectorAll('[data-transcript-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.transcriptMode===mode)));
+  let count=0;
+  if(isRaw){
+   if(!rawLines){status.textContent='正在载入原始机转…';return;}
+   $('#transcript-raw').innerHTML=rawLines.map((line,i)=>({line,i})).filter(({line})=>line.toLocaleLowerCase().includes(query)).map(({line,i})=>{count++;return `<p class="transcript-raw-line" data-raw-index="${i}"><button class="text-btn timestamp" data-seek="${t.rawSegments[i].start}">${esc(line.slice(0,7))}</button><span>${esc(line.slice(8))}</span></p>`;}).join('');
+  }else{
+   panel.querySelectorAll('[data-transcript-section]').forEach((el,i)=>{const s=t.sections[i];el.hidden=![s.title,s.examRef,s.timestamp,s.text,s.annotation].join(' ').toLocaleLowerCase().includes(query);if(!el.hidden)count++;});
+  }
+  $('#transcript-empty').hidden=count>0;
+  status.textContent=isRaw?`原始机转：${count} / ${t.segmentCount} 段 · ${rawSource}`:`校对可读版：${count} / ${t.sections.length} 节 · 全程 00:00–39:18`;
+ };
+ const loadRaw=async()=>{
+  if(rawLines)return;
+  if(!loading)loading=(async()=>{
+   const fallback=bundledRaw();
+   if(location.protocol==='file:'){rawLines=fallback;rawSource='离线内置原文';return;}
+   try{
+    const response=await fetch('content/audio-transcript-raw.txt');if(!response.ok)throw Error('HTTP '+response.status);
+    const text=await response.text(),lines=text.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n');
+    if(lines.length!==t.segmentCount||lines.some((line,i)=>line!==fallback[i]))throw Error('原文不一致');
+    rawLines=lines;rawSource='原始文本文件';
+   }catch{rawLines=fallback;rawSource='离线内置原文（文件不可用，已自动回退）';}
+  })();
+  await loading;
+ };
+ search.oninput=filter;
+ panel.querySelectorAll('[data-transcript-mode]').forEach(b=>b.onclick=async()=>{mode=b.dataset.transcriptMode;filter();if(mode==='raw'){await loadRaw();filter();}});
+ filter();
 }
 function formatTime(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
 function showHelp(){modal(`<div class="eyebrow">使用与打印</div><h2>一张 B5，正反两面</h2><div class="article-body"><ol class="steps"><li>左侧筛选知识点、题型或第五章习题。点击标题先看讲解与完整原文；点击 ＋ 加入选中面。</li><li>点击“正面 / 反面”圆点决定加入位置。纸上内容可以点击编辑、拖动排序、前后移动、换面或移除；自定义内容支持 $...$ 和 $$...$$ 的 LaTeX 公式。</li><li>分栏、字号、边距会同时作用于两面。越界时禁止直接打印，先移除内容或调整排版，不自动缩成看不清的小字。8pt只适合少量紧凑公式，请以实物可读性为准。</li><li>打印选择 <b>B5 176×250 mm、实际大小/100%、关闭页眉页脚、双面长边翻转</b>。若打印机不支持自定义B5，可先存为PDF，再按实际大小打印；勿选JIS B5（182×257mm）。</li><li>“备份方案”导出可再次编辑的JSON；“打印 / 存为PDF”导出不可直接编辑的纸张。笔记仅保存在当前浏览器本机，不跨设备同步，清理浏览器前请备份。</li></ol><div class="notice warning">用户确认可用正反两面。本工具按你指定的B5规格制作；提供的历史卷面写的是“一张专用A4预备纸”，本次是否必须使用专用纸仍以教师通知为准。</div><p class="source-label">参考 <a href="https://github.com/4lhya/optimization-review-site" target="_blank" rel="noopener">optimization-review-site</a> 的学习组织方式，独立实现。无需配置API或账号。资料图与讲解用于个人复习。</p></div>`);}

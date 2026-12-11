@@ -4,6 +4,7 @@ from urllib.parse import unquote, urlsplit
 import json
 import re
 import zipfile
+from build_audio_transcript import timestamp
 
 root = Path(__file__).parent
 dist = root/'dist'
@@ -38,6 +39,29 @@ for file in dist.rglob('*'):
 
 exams = json.loads((dist/'content/exams.json').read_text(encoding='utf-8-sig'))
 audio = json.loads((dist/'content/audio.json').read_text(encoding='utf-8-sig'))
+transcript = json.loads((dist/'content/audio-transcript.json').read_text(encoding='utf-8'))
+raw = transcript['rawSegments']
+assert transcript['segmentCount'] == len(raw) == 941
+assert transcript['sections'][0]['start'] == 0
+assert transcript['sections'][-1]['end'] == raw[-1]['end'] == 2358.12
+cursor = 0
+for i, section in enumerate(transcript['sections']):
+    assert section['id'] == f'sec-{i+1:02d}'
+    assert section['rawStartIdx'] == cursor
+    assert section['start'] == raw[cursor]['start']
+    cursor = section['rawEndIdx'] + 1
+    assert section['end'] == (raw[cursor]['start'] if cursor < len(raw) else raw[-1]['end'])
+    assert section['text'] and section['examRef']
+assert cursor == len(raw)
+assert transcript['characterCount'] == sum(len(s['text']) for s in transcript['sections'])
+assert (dist/'content/audio-transcript-raw.txt').read_text(encoding='utf-8') == ''.join(
+    f"[{timestamp(s['start'])}] {s['text']}\n" for s in raw)
+source = root.parent/'.study/audio_analysis/transcript.jsonl'
+if source.is_file():
+    import hashlib
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == transcript['sourceJsonlSha256']
+    assert raw == [json.loads(line) for line in source.read_text(encoding='utf-8-sig').splitlines()]
+assert (dist/'content/audio-transcript.md').read_bytes() == (root.parent/'output/随机过程_39分18秒讲题录音完整文字稿.md').read_bytes()
 bank = exams['audioPriorityBank']
 questions = [q for p in exams['papers'] for q in p['questions']] + exams['chapter5Selection'] + exams['selectedExercises']
 question_ids = {q['id'] for q in questions}
@@ -61,7 +85,7 @@ for h in audio['highlights']:
     assert h['relatedQuestionIds'] == [i['questionId'] for i in bank['items'] if h['id'] in i['audioIds']], h['id']
     assert h['relatedQuestionIds'], h['id']
 bundle = (dist/'content/bundle.js').read_text(encoding='utf-8')
-assert bundle == 'window.EXAMS='+json.dumps(exams, ensure_ascii=False)+';\nwindow.AUDIO='+json.dumps(audio, ensure_ascii=False)+';\n'
+assert bundle == 'window.EXAMS='+json.dumps(exams, ensure_ascii=False)+';\nwindow.AUDIO='+json.dumps(audio, ensure_ascii=False)+';\nwindow.AUDIO_TRANSCRIPT='+json.dumps(transcript, ensure_ascii=False)+';\n'
 guide = (dist/bank['guide']).read_bytes()
 assert guide == (root.parent/'output/随机过程_按录音重点题库.md').read_bytes()
 assert all(i['questionId'].encode('utf-8') in guide for i in bank['items'])
@@ -84,6 +108,7 @@ files = json.loads(re.search(r'const FILES=(\[.*\]);', sw).group(1))
 for name in files:
     check(name, dist/'index.html')
 assert 'content/exam-core-a4.pdf' in files and '.nojekyll' in files
+assert all('content/audio-transcript'+suffix in files for suffix in ('.json', '.md', '-raw.txt'))
 assert not (dist/'downloads/stochastic-review-1.0.0.apk').exists()
 assert (dist/'downloads/stochastic-review-1.1.0.apk').is_file()
 assert not any('downloads/' in name for name in files)
@@ -98,6 +123,8 @@ result = dict(relativeAssetTargets=len(checked), brokenPaths=0, rootAbsolutePath
               audioPriorityQuestions=56, audioP0=25, audioP1=31, audioModules=6,
               linkedAudioHighlights=len(audio_ids), brokenQuestionIds=0, brokenAudioIds=0,
               bundleMatchesJson=True, standaloneGuideMatches=True,
+              transcriptSections=len(transcript['sections']), transcriptSegments=len(raw),
+              transcriptCoverage='00:00–39:18', rawMatchesSource=True, transcriptCopyMatches=True,
               cacheEntries=len(files), offlineZipEntries=entries, zipBytes=archive.stat().st_size,
               zipMatchesDist=True, obsoleteApkRemoved=True)
 (root/'verification/static-audit.json').write_text(json.dumps(result, indent=2), encoding='utf-8')

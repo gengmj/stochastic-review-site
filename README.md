@@ -32,6 +32,8 @@
 - **题目驱动**：来源筛选前两项为“录音重点题库”和“录音P0”；阅读区显示录音定位及教师提示。
 - **练习与限时模考**：增加P0核心专项、P0+P1全套迁移练，复用计时、草稿保存及交卷自评。
 - **音频重点**：16段均可直达关联题，顶部可打开完整题库或启动P0自测。
+- **完整录音文字稿**：新增覆盖 `00:00–39:18` 的全程校对稿，逐节关联原始941段，支持即时搜索、校对/原始逐行切换、本地音频时间定位及下载。按2024原卷校正术语；含糊处明示，试卷补充独立标作“校注”，不充当教师原话。
+- 文字稿：[校对完整版 Markdown](dist/content/audio-transcript.md) · [未改动原始机转941段](dist/content/audio-transcript-raw.txt) · [结构化数据](dist/content/audio-transcript.json)。本地副本：`F:\sjgc\output\随机过程_39分18秒讲题录音完整文字稿.md`。三份文件均纳入离线ZIP及Service Worker缓存，双击HTML也能对照原文。
 - 独立清单：[随机过程_按录音重点题库.md](dist/content/audio-priority-guide.md)，同时生成至 `F:\sjgc\output\随机过程_按录音重点题库.md`。
 
 人工精选源为 `build_audio_bank.py`；`prepare.py`会校验ID并同步生成 `exams.json`中的`audioPriorityBank`、音频关联、清单、bundle和缓存版本。录音题库发布验收：
@@ -43,7 +45,7 @@ E:\anaconda\python.exe audit_static.py
 node verify_audio_release.cjs
 ```
 
-浏览器总验收在 `/stochastic-review-site/` 子路径依次运行8份Playwright脚本，覆盖原交互、预排版、来源、打印、AI模拟及新录音工作流；结束始终关闭服务。录音专项实际打开56题解析、点击全部78条音频关联、检查10次专项启动和手机四视图。结果在忽略的`verification/`目录。
+浏览器总验收在 `/stochastic-review-site/` 子路径依次运行9份Playwright脚本，覆盖原交互、预排版、来源、打印、AI模拟及新录音工作流；结束始终关闭服务。录音专项实际打开56题解析、点击全部78条音频关联、检查10次专项启动和手机四视图。文字稿专项检查全文覆盖、搜索切换、真实本地音频定位、下载字节、390px零溢出、原文回退、file://与Service Worker离线。结果在忽略的`verification/`目录。
 
 ## 安装到安卓手机 / 平板
 
@@ -110,7 +112,7 @@ node verify_track2.cjs
 - 2020–2025共104道去重真题，完整原文图、解题步骤、核对答案与勘误；2024/2025卷面日期分别为2025-01-02、2025-12-17。
 - 第五章精选：6 → 8 → 15 → 5 → 19 → 20 → 23 → 24；含教材原文、详细解析与可加入纸上的短模板。
 - 先前指定的第一至四章作业范围及原文页；并非全作业逐题详解。
-- 39分18秒讲题音频的16个时间戳重点，实际对应2024卷；完整本地机器转录保存在 `F:/sjgc/.study/audio_analysis/`。专业术语经真题核对，摘要不是逐字引语。网站不打包音频，选择原文件可定位播放。
+- 39分18秒讲题音频的16个时间戳重点、全程校对文字稿及941段原始转写，实际对应2024卷；本地机器转录源保存在 `F:/sjgc/.study/audio_analysis/`。文字稿为机转文本校对，含糊处保留说明；摘要不是逐字引语。选择原文件可定位播放。
 
 数据本机保存，不自动跨设备同步。清理浏览器、改浏览器或改站点地址前请导出B5备份。导入会替换当前方案，可撤销。软件不包含私人密钥；未配置AI时不发送个人笔记或录音。
 
@@ -121,6 +123,7 @@ node verify_track2.cjs
 - `dist/data.js`：自编讲解、先修、原作业范围与热身。
 - `dist/content/exams.json`：多年真题、79道精选、去重记录与勘误；内容检查记录保存在不纳入Git的 `verification/`。
 - `dist/content/audio.json`：核对后的音频摘要。
+- `build_audio_transcript.py`：按原始段索引维护的全程人工校对源，`prepare.py`生成JSON、Markdown、原始TXT及output副本，并打入`window.AUDIO_TRANSCRIPT`；已有发布JSON可用于离线重建。
 - `prepare.py`：生成离线数据包、作业原文压缩图和离线缓存清单。只在资料修改后运行。
 - `dist/app.js`、`dist/style.css`：前端与打印样式。
 - `dist/review.js`、`dist/review.css`：参考系统式顶栏、图谱、三栏、题目驱动、突击路线、计时自评与BYOK；复用原B5状态，不重置旧数据。
