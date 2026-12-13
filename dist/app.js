@@ -265,7 +265,8 @@ function renderExams(){
       <span class="hw-kpi-pill">➕ 跨年扩展 ${HW.extendedCount||0} 题</span>
     </div>
     <div class="article-actions">
-      <a class="btn primary" href="${esc(HW.pdfFile||'content/homework-priority-book.pdf')}" target="_blank" rel="noopener">📄 打开 / 下载 34 页合订本 PDF（含教材原文扫描）</a>
+      <a class="btn primary" href="content/sab-tiered-workbook.pdf" target="_blank" rel="noopener">🔥 下载按 S-A-B 分级刷题精讲本 PDF（题目+一页纸讲解+答案）</a>
+      <a class="btn" href="${esc(HW.pdfFile||'content/homework-priority-book.pdf')}" target="_blank" rel="noopener">📄 34 页教材原页合订本 PDF</a>
       <a class="btn" href="${esc(HW.mdFile||'content/homework-one-sheet-methods.md')}" download="随机过程_课后划题分级与一页纸做题方法.md">📝 下载做题方法讲义 (.md)</a>
       <button class="btn soft" data-open-hw-filter="hw-s">在「题目驱动」刷 S 级 15 题 →</button>
     </div>

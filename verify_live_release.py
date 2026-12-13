@@ -15,7 +15,8 @@ PATHS = ['', 'content/bundle.js', 'review.js', 'app.js', 'style.css', 'review.cs
          'content/sheet-teaching-guide.md', 'content/all-knowledge-b5.json',
          'content/all-knowledge-b5.js', 'content/all-knowledge-b5.pdf',
          'content/homework-guide.json', 'content/homework-one-sheet-methods.md',
-         'content/homework-priority-book.pdf', 'content/visual-openbook-guide.pdf', 'sw.js']
+         'content/homework-priority-book.pdf', 'content/visual-openbook-guide.pdf',
+         'content/sab-tiered-workbook.pdf', 'sw.js']
 
 
 def verify():
