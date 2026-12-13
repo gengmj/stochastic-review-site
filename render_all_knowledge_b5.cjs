@@ -53,9 +53,40 @@ function startServer(){
   await page.pdf({path:pdfPath,preferCSSPageSize:true,printBackground:true});
   await page.emulateMedia({media:'screen'});
 
-  // 也测试「智能省空间重排」在用户手动溢出时的自动收容能力
+  // 也测试：
+  // A) 少量条目分布在两面时，「智能省空间重排」优先合并到正面 1 面（反面留白）
   await page.evaluate(()=>{
-   state.settings.layout='columns';state.settings.columns=2;state.settings.font=10;state.settings.margin=8;state.settings.compact=false;
+   const firstTen=state.pages[0].slice(0,10);
+   state.pages=[firstTen.slice(0,5),firstTen.slice(5)];
+   state.settings={font:9,columns:2,margin:5,layout:'columns'};
+   renderEditor();
+  });
+  await page.waitForTimeout(120);
+  await page.locator('#auto-pack-btn').click();
+  await page.waitForTimeout(200);
+  const singleSideAuto=await page.evaluate(()=>({sides:[state.pages[0].length,state.pages[1].length],overflow:checkOverflow(),font:state.settings.font,margin:state.settings.margin}));
+  assert.deepEqual(singleSideAuto.sides,[10,0],'10 items pack onto Front side only');
+  assert.deepEqual(singleSideAuto.overflow,[]);
+  assert.equal(singleSideAuto.font,9,'auto-pack preserves current font when it fits');
+  assert.equal(singleSideAuto.margin,5,'auto-pack preserves current margin when it fits');
+
+  // B) 先规定栏数/字号/边距，再筛「题型」一键批量加入全部 22 项题型（不覆盖用户排版参数）
+  await page.evaluate(()=>{state.pages=[[],[]];state.settings={font:8,columns:3,margin:4,layout:'pack',compact:true};renderEditor();});
+  await page.locator('[data-filter="template"]').click();
+  const tplCount=await page.locator('#library-list .library-card').count();
+  assert.equal(tplCount,22,'all 22 question-type templates available in library');
+  await page.locator('#batch-add-btn').click();
+  await page.waitForTimeout(250);
+  const batchRes=await page.evaluate(()=>({count:state.pages.flat().length,settings:state.settings,overflow:checkOverflow()}));
+  assert.equal(batchRes.count,22,'batch-add adds all 22 question-type templates');
+  assert.equal(batchRes.settings.font,8);assert.equal(batchRes.settings.columns,3);assert.equal(batchRes.settings.margin,4);
+  assert.deepEqual(batchRes.overflow,[],'all 22 templates fit with 0 overflow under user settings');
+
+  // C) 33 知识点在标准 2 栏 10pt 溢出后，「智能省空间重排」自动收容且 0 越界
+  await page.evaluate(()=>{
+   const all33=structuredClone(window.B5_ALL_KNOWLEDGE_PRESET.pages.flat());
+   state.pages=[all33.slice(0,17),all33.slice(17)];
+   state.settings={font:10,columns:2,margin:8};
    renderEditor();
   });
   await page.waitForTimeout(150);
@@ -63,7 +94,7 @@ function startServer(){
   assert.ok(beforeAutoOverflow>0,'standard 2-col 10pt overflows with all 33 topics');
   await page.locator('#auto-pack-btn').click();
   await page.waitForTimeout(250);
-  const afterAuto=await page.evaluate(()=>{packPapers();return {overflow:checkOverflow(),settings:state.settings,count:document.querySelectorAll('.paper-block').length};});
+  const afterAuto=await page.evaluate(()=>{packPapers();return {overflow:checkOverflow(),settings:state.settings,count:document.querySelectorAll('.paper-block').length,sides:[state.pages[0].length,state.pages[1].length]};});
   assert.equal(afterAuto.count,33,'auto-pack keeps all 33 topics');
   assert.deepEqual(afterAuto.overflow,[],'auto-pack eliminates overflow');
 
@@ -76,8 +107,11 @@ function startServer(){
    usage:screenMetrics.usage,
    screenOverflow:screenMetrics.overflow,
    printOverflow,
+   singleSideAuto,
+   batchTemplatesAdded:batchRes.count,
    beforeAutoOverflow,
    afterAutoSettings:afterAuto.settings,
+   afterAutoSides:afterAuto.sides,
    katexErrors:screenMetrics.mathErrors.length,
    pageErrors:pageErrors.length,
    consoleErrors:consoleErrors.length
