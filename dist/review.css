@@ -63,3 +63,29 @@
 .sheet-callout strong{display:block;font-size:13px;color:#2b3c6c;margin-bottom:8px}
 .sheet-callout-links{display:flex;gap:8px;flex-wrap:wrap}
 @media screen and (max-width:600px){.sheet-case-panel{padding:14px 13px}.sheet-card-head{padding:10px 12px}.sheet-step-body{padding:10px 11px;font-size:13px}.sheet-case-tab{font-size:12px;padding:7px 9px}}
+
+/* 课后划题分级 + 一页纸做题方法 */
+.hw-callout{margin:14px 0 18px;padding:14px 16px;border-radius:12px;border:1px solid #d7e2f1;border-left:4px solid #1e3a5f;background:#f8fbff}
+.hw-callout-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.hw-callout-head strong{font-size:14px;color:#10203a}
+.hw-tier{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;line-height:1.35;vertical-align:middle}
+.hw-tier-S{background:#b42318;color:#fff}
+.hw-tier-A{background:#d97706;color:#fff}
+.hw-tier-B{background:#dbeafe;color:#1d4ed8}
+.hw-tier-C{background:#e5e7eb;color:#374151}
+.hw-tier-ext{background:#0284c7;color:#fff}
+.hw-sheet-pill{display:inline-block;padding:2px 8px;border-radius:6px;background:#1e3a5f;color:#fff;font-size:11px;font-weight:600}
+.hw-formula{margin:8px 0;padding:8px 11px;border-radius:8px;background:#eef4fb;border-left:3px solid #2563eb;font-size:13.5px}
+.hw-steps{margin:8px 0 10px;padding-left:20px;font-size:13.5px;line-height:1.58}
+.hw-steps li{margin:4px 0}
+.hw-banner{margin:16px 0;padding:16px 18px;border-radius:14px;border:1px solid #cbd9ec;background:linear-gradient(135deg,#f8fbff 0%,#fff9f5 100%)}
+.hw-banner h2{margin:0 0 6px;font-size:18px;color:#10203a}
+.hw-banner p{margin:0 0 10px;font-size:13.5px;color:#334155}
+.hw-kpi-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.hw-kpi-pill{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid #d5dce6;background:#fff}
+.hw-filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.hw-card{margin:10px 0;padding:14px 16px;border-radius:12px;border:1px solid #dce3ee;background:#fff}
+.hw-card.is-S{border-left:4px solid #b42318;background:#fffcfb}
+.hw-card.is-A{border-left:4px solid #d97706;background:#fffef9}
+.hw-card-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.hw-card h3{margin:4px 0 6px;font-size:15.5px;color:#10203a}

@@ -3,10 +3,11 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const textHTML=s=>esc(s).replace(/\n/g,'<br>');
-const D=window.STUDY,E=window.EXAMS||{papers:[],chapter5Selection:[],patterns:[],corrections:[]},A=window.AUDIO||{status:'pending',highlights:[]};
+const richHTML=s=>textHTML(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const D=window.STUDY,E=window.EXAMS||{papers:[],chapter5Selection:[],patterns:[],corrections:[]},A=window.AUDIO||{status:'pending',highlights:[]},HW=window.HOMEWORK_GUIDE||{chapters:[],items:[],tierCounts:{S:0,A:0,B:0,C:0}};
 const KEY='stochastic-b5-studio-v1';
 const defaults=()=>({version:1,pages:[[],[]],settings:{font:10,columns:2,margin:8},mastered:[],updated:null});
-let state=defaults(),history=[],activeSide=0,display='both',view='paper',search='',filter='all',chapter='all',examTab='chapter5',editId=null,saveError=false,audioURL=null;
+let state=defaults(),history=[],activeSide=0,display='both',view='paper',search='',filter='all',chapter='all',examTab='chapter5',hwTierFilter='all',hwChFilter='all',editId=null,saveError=false,audioURL=null;
 const VALID_FONTS=[6.5,7,7.5,8,9,10,11,12],VALID_COLS=[1,2,3,4],VALID_MARGINS=[3,4,5,6,8,10,12],VALID_LAYOUTS=['columns','pack','flow'],VALID_SPANS=[0,4,6,8,12];
 function validState(x){
  if(!x||x.version!==1||!Array.isArray(x.pages)||x.pages.length!==2)throw Error('不是本工具的双面 B5 备份文件');
@@ -249,11 +250,60 @@ function renderExams(){
  if(examTab==='practice')target.innerHTML=D.practice.map(q=>`<article class="exercise-card"><div class="tags"><span class="chip">第${q.lesson}节</span><span class="mini-tag">${q.level}</span></div><h3>${esc(q.title)}</h3><p>${esc(q.source)}</p><button class="text-btn" data-question="${q.id}">打开练习（答案后置）</button></article>`).join('');
  if(examTab==='selected')target.innerHTML=`<div class="notice">精选集共${E.selectedExercisesMeta?.pdfTotal||0}题，其中${selection.length}道第五章题沿用原入口；这里新增${(E.selectedExercises||[]).length}题。可按章节查看，原书题号与勘误均保留。</div>${[1,2,3,4,5].map(ch=>`<section><h2>第${ch}章 · ${(E.selectedExercises||[]).filter(q=>q.chapter===ch).length}题</h2>${(E.selectedExercises||[]).filter(q=>q.chapter===ch).map(q=>`<article class="exercise-card"><span class="mini-tag">习题${ch} · ${q.number}</span><h3>${esc(q.title)}</h3><p>${esc(q.focus)}</p><button class="text-btn" data-question="${esc(q.id)}">题干 · 解析 · 原文</button></article>`).join('')}</section>`).join('')}`;
  if(examTab==='papers')target.innerHTML=`${E.dedupSummary?`<div class="notice"><span class="chip">去重核验：${E.dedupSummary.uploadedPDFs}份PDF → ${E.dedupSummary.uniqueFiles}个唯一文件 / ${E.dedupSummary.uniqueWorks}部资料</span> · ${E.dedupSummary.uniqueExamQuestions}道真题 · 排除${E.dedupSummary.review2022RepeatsExcluded}道课件2022重现题，${E.dedupSummary.reviewCrossPaperDuplicatesRemoved}道跨卷原矩阵重复以年份引用。</div>`:''}<div class="paper-summary-grid">${E.papers.map(p=>`<article class="exam-summary"><div class="eyebrow">PAST PAPER · ${p.questions.length}题</div><h3>${esc(p.title)}</h3><p>${esc(p.structure)}</p>${p.dedupNote?`<p class="source-label">${esc(p.dedupNote)}</p>`:''}<button class="btn" data-paper="${p.id}">看来源原文</button>${(p.duplicateReferences||[]).map(r=>`<button class="text-btn" data-question="${esc(r.duplicateOf)}">${r.year} ${esc(r.type)}${r.number} · 已有同题</button>`).join('')}</article>`).join('')}</div><div class="section-title"><h2>历年题型主线</h2><span class="chip">按已见年份/题号记录；课件摘题非完整试卷</span></div><div class="pattern-list">${E.patterns.map(p=>`<div class="pattern-box"><span class="mini-tag">${esc(p.frequency)}</span><h3>${esc(p.title)}</h3><div>${esc(p.route)}</div><p class="source-label">${esc(p.action)}</p></div>`).join('')}</div><div class="section-title"><h2>按原卷题号练习</h2><select id="paper-filter" aria-label="选择真题卷">${E.papers.map(p=>`<option value="${p.id}">${esc(p.title)}</option>`).join('')}</select></div><div id="paper-question-list"></div>`;
- if(examTab==='homework')target.innerHTML=`<div class="notice">保留当前作业范围。原文按完整教材页提供，避免裁掉条件；同页非作业题不额外算入范围。以下不是逐题全解题库，已讲原题与精选题的解析可在相应练习中打开。</div>${D.homework.map(h=>`<article class="exercise-card"><h3>${h.title}</h3><p>题号：${h.numbers.join('、')}</p><p>${h.note}</p><div class="source-label">教材印刷${h.printed}页 / PDF ${h.pages.join('、')}页</div><button class="text-btn" data-homework="${h.chapter}">查看完整作业原文页</button></article>`).join('')}`;
+ if(examTab==='homework'){
+  const hwItems=HW.items||[],hwChs=HW.chapters||[];
+  const filtered=hwItems.filter(x=>(hwTierFilter==='all'||(hwTierFilter==='SA'?(x.tier==='S'||x.tier==='A'):hwTierFilter==='ext'?x.extended:x.tier===hwTierFilter))&&(hwChFilter==='all'||String(x.chapter)===String(hwChFilter)));
+  const chList=hwChs.length?hwChs:D.homework.map(h=>({chapter:h.chapter,title:h.title,scopeNote:`题号：${h.numbers.join('、')}。${h.note}`,printed:h.printed,pages:h.pages,byTier:{S:[],A:[],B:[],C:[]},extendedNumbers:[]}));
+  target.innerHTML=`<section class="hw-banner">
+    <h2>📘 课后划题分级与一页纸做题方法合订本</h2>
+    <p>${esc(HW.subtitle||'53 道原作业（第 1–4 章）+ 第五章 8 道核心精选（共 61 题）+ 2020–2023 跨年扩展 4 题')}。不改变老师原作业范围，第五章单列为真题补充；每题均标出对应双面一页纸格子、公式、3 步做法与原题勘误。</p>
+    <div class="hw-kpi-row">
+      <span class="hw-kpi-pill">🔥 S 级必磕 ${HW.tierCounts?.S||0} 题（真题原题/原型）</span>
+      <span class="hw-kpi-pill">⭐ A 级必刷 ${HW.tierCounts?.A||0} 题（高频同型）</span>
+      <span class="hw-kpi-pill">📘 B 级巩固 ${HW.tierCounts?.B||0} 题</span>
+      <span class="hw-kpi-pill">📎 C 级补充 ${HW.tierCounts?.C||0} 题</span>
+      <span class="hw-kpi-pill">➕ 跨年扩展 ${HW.extendedCount||0} 题</span>
+    </div>
+    <div class="article-actions">
+      <a class="btn primary" href="${esc(HW.pdfFile||'content/homework-priority-book.pdf')}" target="_blank" rel="noopener">📄 打开 / 下载 34 页合订本 PDF（含教材原文扫描）</a>
+      <a class="btn" href="${esc(HW.mdFile||'content/homework-one-sheet-methods.md')}" download="随机过程_课后划题分级与一页纸做题方法.md">📝 下载做题方法讲义 (.md)</a>
+      <button class="btn soft" data-open-hw-filter="hw-s">在「题目驱动」刷 S 级 15 题 →</button>
+    </div>
+  </section>
+  <div class="section-title"><h2>按章查看完整教材原文页（含第 5 章）</h2><span class="chip">原页未裁切，跨页条件完整保留</span></div>
+  <div class="paper-summary-grid">${chList.map(h=>`<article class="exam-summary"><div class="eyebrow">第 ${h.chapter} 章 · 教材 P${esc(h.printed)}</div><h3>${esc(h.title)}</h3><p>${esc(h.scopeNote||'')}</p>${h.byTier?`<p class="source-label"><b>S级：</b>${h.byTier.S.join('、')||'—'} ｜ <b>A级：</b>${h.byTier.A.join('、')||'—'}${h.extendedNumbers?.length?` ｜ <b>跨年扩展：</b>${h.extendedNumbers.join('、')}`:''}</p>`:''}<button class="btn" data-homework-ch="${h.chapter}">查看本章完整教材原页（${h.pages.length}页）</button></article>`).join('')}</div>
+  <div class="section-title"><h2>逐题等级分类与一页纸做题方法（当前显示 ${filtered.length} / ${hwItems.length} 题）</h2></div>
+  <div class="hw-filter-bar">
+    ${[['all','全部级别'],['S','🔥 S 级必磕'],['SA','⭐ S + A 必刷'],['A','A 级高频'],['B','B 级巩固'],['C','C 级补充'],['ext','跨年扩展']].map(([v,t])=>`<button class="btn ${hwTierFilter===v?'primary':''}" data-hw-tier="${v}">${t}</button>`).join('')}
+    <select id="hw-ch-select" aria-label="按章节筛选课后题">${[['all','全部 5 章'],[1,'第 1 章'],[2,'第 2 章'],[3,'第 3 章'],[4,'第 4 章'],[5,'第 5 章']].map(([v,t])=>`<option value="${v}" ${String(hwChFilter)===String(v)?'selected':''}>${t}</option>`).join('')}</select>
+  </div>
+  ${filtered.map(x=>`<article class="hw-card is-${esc(x.tier)}">
+    <div class="hw-card-top">
+      <div><span class="hw-tier hw-tier-${esc(x.tier)}">${esc(x.tier)} 级</span>${x.extended?' <span class="hw-tier hw-tier-ext">2020–2023扩展</span>':''} <strong>${esc(x.label)}</strong> · <span class="source-label">教材 P${esc(x.printedPage)} / PDF ${x.pdfPage} 页</span></div>
+      <span class="hw-sheet-pill">${esc(x.sheetBlockLabel)}</span>
+    </div>
+    <h3>${esc(x.title)}</h3>
+    <p class="source-label"><b>对应真题：</b>${richHTML(x.examMatch)}</p>
+    <div class="hw-formula">${richHTML(x.sheetFormula)}</div>
+    <ol class="hw-steps">${x.oneSheetSteps.map(s=>`<li>${richHTML(s)}</li>`).join('')}</ol>
+    ${x.pitfall?`<div class="pitfall"><b>避坑 / 勘误：</b>${richHTML(x.pitfall)}</div>`:''}
+    <div class="article-actions">
+      <button class="btn soft" data-hw-page="${x.pdfPage}" data-hw-label="${esc(x.label)} · 教材 P${esc(x.printedPage)}">看本题教材原页</button>
+      <button class="btn" data-open-teach="${esc(x.sheetBlockId)}">翻到「一页纸教学」对应格 →</button>
+      ${x.questionId!=='hw-ch4-23'?`<button class="btn primary" data-question="${esc(x.questionId)}">打开题目与完整解析</button>`:''}
+    </div>
+  </article>`).join('')||'<div class="empty-results">当前筛选下没有匹配的课后题。</div>'}`;
+ }
  if(examTab==='corrections')target.innerHTML=`<div class="notice warning">题目原文保留；有条件缺失或解答冲突时，把核对结论放在旁边，不悄悄改题。遍历性采用本课程原PPT定义。</div>${E.corrections.map((c,i)=>`<article class="exercise-card"><h3>${esc(c.title)}</h3><p>${esc(c.detail)}</p>${c.evidence?.length?`<button class="text-btn" data-correction="${i}">查看依据原图</button>`:''}</article>`).join('')}<article class="exercise-card"><h3>参考软件与数据来源</h3><p>参考仓库的“学习路线—知识脉络—题目驱动”组织方式，前端独立实现；未复制其最优化课程或AI配置。公式由本地 KaTeX 渲染，不依赖在线数学服务。</p><a href="https://github.com/4lhya/optimization-review-site" target="_blank" rel="noopener">查看参考仓库</a></article>`;
  bindContent(target);
  $$('[data-paper]').forEach(b=>b.onclick=()=>{let p=E.papers.find(p=>p.id===b.dataset.paper);modal(`<div class="eyebrow">原卷完整原文</div><h2>${esc(p.title)}</h2><p class="source-label">${esc(p.structure)}</p>${originalImages(p.originalImages,p.title+' · 原卷页')}`);});
  $$('[data-homework]').forEach(b=>b.onclick=()=>{let h=D.homework.find(h=>h.chapter==b.dataset.homework);modal(`<h2>${h.title}</h2><p class="source-label">教材印刷${h.printed}页；PDF ${h.pages.join('、')}页。仅指定题号为作业。</p>${originalImages(h.pages.map(p=>'content/homework/p'+p+'.webp'),'教材原文整页')}`);});
+ $$('[data-homework-ch]').forEach(b=>b.onclick=()=>{let ch=Number(b.dataset.homeworkCh),h=(HW.chapters||[]).find(x=>x.chapter===ch)||D.homework.find(x=>x.chapter===ch);if(!h)return;modal(`<h2>${esc(h.title)}</h2><p class="source-label">教材印刷 P${esc(h.printed)}；原 PDF ${h.pages.join('、')} 页。${esc(h.scopeNote||'')}</p>${originalImages(h.pages.map(p=>'content/homework/p'+p+'.webp'),'教材原文整页')}`);});
+ $$('[data-hw-page]').forEach(b=>b.onclick=()=>modal(`<h2>${esc(b.dataset.hwLabel)}</h2>${originalImages(['content/homework/p'+b.dataset.hwPage+'.webp'],b.dataset.hwLabel)}`));
+ $$('[data-hw-tier]').forEach(b=>b.onclick=()=>{hwTierFilter=b.dataset.hwTier;renderExams();});
+ if($('#hw-ch-select'))$('#hw-ch-select').onchange=e=>{hwChFilter=e.target.value;renderExams();};
+ $$('[data-open-teach]').forEach(b=>b.onclick=()=>{if(window.reviewStudio?.openTeach)window.reviewStudio.openTeach(b.dataset.openTeach);});
+ $$('[data-open-hw-filter]').forEach(b=>b.onclick=()=>{if(window.reviewStudio?.openHomeworkBank)window.reviewStudio.openHomeworkBank(b.dataset.openHwFilter);});
  $$('[data-correction]').forEach(b=>b.onclick=()=>{let c=E.corrections[Number(b.dataset.correction)];modal(`<h2>${esc(c.title)}</h2><p class="article-body">${esc(c.detail)}</p>${originalImages(c.evidence,'核对依据')}`);});
  if($('#paper-filter')){$('#paper-filter').onchange=e=>renderPaperQuestions(e.target.value);renderPaperQuestions(E.papers[0]?.id);}
  math(target);

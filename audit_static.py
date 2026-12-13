@@ -95,8 +95,12 @@ for gb, pb in zip(sheet_guide['blocks'], flat_preset):
         assert c['questionId'] in question_ids, (gb['blockId'], c['questionId'])
         assert c['applySteps'] and c['finalAnswer'], (gb['blockId'], c['questionId'])
 assert (dist/'content/sheet-teaching-guide.md').read_bytes() == (root.parent/'output/随机过程_一页纸逐段对应真题教学.md').read_bytes()
+homework_guide = json.loads((dist/'content/homework-guide.json').read_text(encoding='utf-8'))
+assert homework_guide['coreCount'] == 61 and homework_guide['extendedCount'] == 4
+assert (dist/'content/homework-one-sheet-methods.md').read_bytes() == (root.parent/'output/随机过程_课后划题分级与一页纸做题方法.md').read_bytes()
+assert (dist/'content/homework-priority-book.pdf').read_bytes() == (root.parent/'output/pdf/随机过程_课后划题分级与一页纸做题方法合订本.pdf').read_bytes()
 bundle = (dist/'content/bundle.js').read_text(encoding='utf-8')
-assert bundle == 'window.EXAMS='+json.dumps(exams, ensure_ascii=False)+';\nwindow.AUDIO='+json.dumps(audio, ensure_ascii=False)+';\nwindow.AUDIO_TRANSCRIPT='+json.dumps(transcript, ensure_ascii=False)+';\nwindow.SHEET_GUIDE='+json.dumps(sheet_guide, ensure_ascii=False)+';\n'
+assert bundle == 'window.EXAMS='+json.dumps(exams, ensure_ascii=False)+';\nwindow.AUDIO='+json.dumps(audio, ensure_ascii=False)+';\nwindow.AUDIO_TRANSCRIPT='+json.dumps(transcript, ensure_ascii=False)+';\nwindow.SHEET_GUIDE='+json.dumps(sheet_guide, ensure_ascii=False)+';\nwindow.HOMEWORK_GUIDE='+json.dumps(homework_guide, ensure_ascii=False)+';\n'
 guide = (dist/bank['guide']).read_bytes()
 assert guide == (root.parent/'output/随机过程_按录音重点题库.md').read_bytes()
 assert all(i['questionId'].encode('utf-8') in guide for i in bank['items'])
