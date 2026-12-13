@@ -2,7 +2,7 @@
 
 - **在线直接使用（免登录、全离线缓存）**：<https://gengmj.github.io/stochastic-review-site/>
 - **一页纸实战教学直达**：<https://gengmj.github.io/stochastic-review-site/#teach>
-- **双面打印直链**：[A4 考场预备纸 PDF](https://gengmj.github.io/stochastic-review-site/content/exam-core-a4.pdf) · [B5 双面打印 PDF](https://gengmj.github.io/stochastic-review-site/content/exam-core-b5.pdf)
+- **双面打印直链**：[A4 考场预备纸 PDF](https://gengmj.github.io/stochastic-review-site/content/exam-core-a4.pdf) · [B5 16 格考点版 PDF](https://gengmj.github.io/stochastic-review-site/content/exam-core-b5.pdf) · [B5 全书 33 知识点自由密排版 PDF](https://gengmj.github.io/stochastic-review-site/content/all-knowledge-b5.pdf)
 - **本地离线打开**：直接打开 `dist/index.html` 或双击 `打开复习台.cmd`，无需安装依赖或配置 API。
 
 ---
@@ -19,7 +19,7 @@
 | **题目驱动** | 全部 **193 道题**（2020–2025 去重真题 104 道 + 第五章核心 8 题 + 精选习题 71 题 + 热身 10 题）；来源下拉置顶 **🎙️ 录音重点题库（56 题）** 与 **🎙️ P0 必刷原题（25 题）** | 刷题、对勘误、看原卷扫描图 |
 | **练习与模考** | 倒计时模考与专项刷题（自动存草稿，交卷后对照分步解析自评；标为“未掌握”的题自动进入「题目驱动 → 自评待复习题」） | 限时模拟 2022–2025 整卷或刷 P0 专项 |
 | **一页纸教学** | **开卷核心功能**：把双面一页纸全部 **16 格** 逐格拆开，展示对应真题、考场翻页信号、**纸上原句高亮 → 代入本题演算** 与右栏原卷图，支持 **「遮住代入演算自测」** | **考前必看！学会拿到题怎么查纸套公式** |
-| **双面 B5** | 可编辑双面一页纸排版器（176×250 mm）：点 **「真题重点预排版」** 一键载入 16 格最基本一页纸，可拖放排序、修改内容、实时防越界检查 | 定制你的考场一页纸并导出 PDF |
+| **双面 B5** | 可编辑双面一页纸排版器（176×250 mm）：支持 **自由密排（12 轨不规整拼图）**、**标准分栏（1–4 栏）**、**连续流式**、**紧凑行距** 与 **一键「全书 33 知识点」/「智能省空间重排」**，可拖放排序、单卡调宽、实时防越界检查 | 定制你的考场一页纸、把全部知识点装进 B5 并导出 PDF |
 
 **第二排副栏入口**：**十小时课程**（零基础 10 节路线 + 31 页讲义 PDF）、**作业原文与核对**（历年原卷整页、去重统计与 **38 条原解答勘误**）、**音频重点**（16 条时间戳要点 + **39 分 18 秒全程校对文字稿**全文检索与原始机转切换）、**安卓离线版**（`v1.1.0` APK）。
 

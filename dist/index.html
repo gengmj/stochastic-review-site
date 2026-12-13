@@ -14,6 +14,7 @@
   <script defer src="data.js"></script>
   <script defer src="content/bundle.js"></script>
   <script defer src="content/exam-core-b5.js"></script>
+  <script defer src="content/all-knowledge-b5.js"></script>
   <script defer src="native.js"></script>
   <script defer src="ai-providers.js"></script>
   <script defer src="content/b5-sources.js"></script>
@@ -28,7 +29,7 @@
   <main id="main"></main>
 </div>
 <dialog id="detail-dialog" aria-label="详情"><button class="dialog-close" aria-label="关闭">×</button><div id="detail-content"></div></dialog>
-<dialog id="edit-dialog" aria-label="编辑纸张内容"><button class="dialog-close" aria-label="关闭">×</button><div class="eyebrow">纸上内容</div><h2>编辑这一项</h2><form id="block-form"><label>标题<input id="edit-title" required maxlength="100"></label><label>知识点、公式或解题步骤<textarea id="edit-body" rows="10" required maxlength="16000" placeholder="支持 LaTeX，例如 $E[X]=2$。换行会保留。"></textarea></label><div class="edit-preview" id="edit-preview"></div><div class="form-row"><label>放在<select id="edit-side"><option value="0">正面</option><option value="1">反面</option></select></label><label>本项字号<select id="edit-size"><option value="0">跟随纸张</option><option value="8">8 pt</option><option value="9">9 pt</option><option value="10">10 pt</option><option value="11">11 pt</option><option value="12">12 pt</option></select></label></div><div class="dialog-actions"><button type="button" class="btn danger" id="delete-block">移除此项</button><button type="submit" class="btn primary">保存到纸上</button></div></form></dialog>
+<dialog id="edit-dialog" aria-label="编辑纸张内容"><button class="dialog-close" aria-label="关闭">×</button><div class="eyebrow">纸上内容</div><h2>编辑这一项</h2><form id="block-form"><label>标题<input id="edit-title" required maxlength="100"></label><label>知识点、公式或解题步骤<textarea id="edit-body" rows="10" required maxlength="16000" placeholder="支持 LaTeX，例如 $E[X]=2$。换行会保留。"></textarea></label><div class="edit-preview" id="edit-preview"></div><div class="form-row"><label>放在<select id="edit-side"><option value="0">正面</option><option value="1">反面</option></select></label><label>本项字号<select id="edit-size"><option value="0">跟随纸张</option><option value="6.5">6.5 pt</option><option value="7">7 pt</option><option value="7.5">7.5 pt</option><option value="8">8 pt</option><option value="9">9 pt</option><option value="10">10 pt</option><option value="11">11 pt</option><option value="12">12 pt</option></select></label><label>密排宽度<select id="edit-span"><option value="0">自动适配</option><option value="4">窄（1/3行）</option><option value="6">中（1/2行）</option><option value="8">宽（2/3行）</option><option value="12">整行</option></select></label></div><div class="dialog-actions"><button type="button" class="btn danger" id="delete-block">移除此项</button><button type="submit" class="btn primary">保存到纸上</button></div></form></dialog>
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body></html>

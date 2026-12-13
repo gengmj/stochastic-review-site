@@ -121,6 +121,9 @@ for name in files:
 assert 'content/exam-core-a4.pdf' in files and '.nojekyll' in files
 assert all('content/audio-transcript'+suffix in files for suffix in ('.json', '.md', '-raw.txt'))
 assert 'content/sheet-guide.json' in files and 'content/sheet-teaching-guide.md' in files
+assert all('content/all-knowledge-b5' + ext in files for ext in ('.json', '.js', '.pdf'))
+all_k = json.loads((dist/'content/all-knowledge-b5.json').read_text(encoding='utf-8'))
+assert sum(len(p) for p in all_k['pages']) == 33 and all_k['settings']['layout'] == 'pack'
 assert not (dist/'downloads/stochastic-review-1.0.0.apk').exists()
 assert (dist/'downloads/stochastic-review-1.1.0.apk').is_file()
 assert not any('downloads/' in name for name in files)

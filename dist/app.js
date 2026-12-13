@@ -7,11 +7,16 @@ const D=window.STUDY,E=window.EXAMS||{papers:[],chapter5Selection:[],patterns:[]
 const KEY='stochastic-b5-studio-v1';
 const defaults=()=>({version:1,pages:[[],[]],settings:{font:10,columns:2,margin:8},mastered:[],updated:null});
 let state=defaults(),history=[],activeSide=0,display='both',view='paper',search='',filter='all',chapter='all',examTab='chapter5',editId=null,saveError=false,audioURL=null;
+const VALID_FONTS=[6.5,7,7.5,8,9,10,11,12],VALID_COLS=[1,2,3,4],VALID_MARGINS=[3,4,5,6,8,10,12],VALID_LAYOUTS=['columns','pack','flow'],VALID_SPANS=[0,4,6,8,12];
 function validState(x){
  if(!x||x.version!==1||!Array.isArray(x.pages)||x.pages.length!==2)throw Error('不是本工具的双面 B5 备份文件');
- if(!x.pages.every(p=>Array.isArray(p)&&p.length<=160&&p.every(b=>b&&typeof b.id==='string'&&typeof b.title==='string'&&b.title.length<=100&&typeof b.body==='string'&&b.body.length<=16000&&(!b.size||[8,9,10,11,12].includes(b.size)))))throw Error('内容格式不合法或超出大小限制');
- if(!x.settings||![8,9,10,11,12].includes(x.settings.font)||![1,2,3].includes(x.settings.columns)||![5,6,8,10,12].includes(x.settings.margin))throw Error('排版参数不合法');
- return {version:1,pages:x.pages.map(p=>p.map(b=>({id:b.id,title:b.title,body:b.body,size:b.size||0,sourceId:String(b.sourceId||'')}))),settings:{...x.settings},mastered:Array.isArray(x.mastered)?x.mastered.filter(i=>D.knowledge.some(k=>k.id===i)):[],updated:x.updated||null};
+ if(!x.pages.every(p=>Array.isArray(p)&&p.length<=160&&p.every(b=>b&&typeof b.id==='string'&&typeof b.title==='string'&&b.title.length<=100&&typeof b.body==='string'&&b.body.length<=16000&&(!b.size||VALID_FONTS.includes(Number(b.size)))&&(!b.span||VALID_SPANS.includes(Number(b.span))))))throw Error('内容格式不合法或超出大小限制');
+ const s=x.settings||{},layout=s.layout||'columns',compact=!!s.compact;
+ if(!VALID_FONTS.includes(Number(s.font))||!VALID_COLS.includes(Number(s.columns))||!VALID_MARGINS.includes(Number(s.margin))||!VALID_LAYOUTS.includes(layout))throw Error('排版参数不合法');
+ const settings={font:Number(s.font),columns:Number(s.columns),margin:Number(s.margin)};
+ if(layout!=='columns')settings.layout=layout;
+ if(compact)settings.compact=true;
+ return {version:1,pages:x.pages.map(p=>p.map(b=>{const o={id:b.id,title:b.title,body:b.body,size:Number(b.size)||0,sourceId:String(b.sourceId||'')};if(Number(b.span))o.span=Number(b.span);return o;})),settings,mastered:Array.isArray(x.mastered)?x.mastered.filter(i=>D.knowledge.some(k=>k.id===i)):[],updated:x.updated||null};
 }
 try{let saved=localStorage.getItem(KEY);if(saved)state=validState(JSON.parse(saved));}catch(e){saveError=true;}
 function save(){state.updated=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(state));$('#save-state').textContent='已在本机保存';saveError=false;}catch(e){$('#save-state').textContent='保存失败，请导出备份';saveError=true;toast('本机存储不可用，请点击“备份方案”保存文件');}}
@@ -41,21 +46,107 @@ function renderEditor(){
  const total=state.pages.flat().length;
  $('#main').innerHTML=heading('ONE SHEET · TWO SIDES','双面 B5 编辑器','从空白开始，把需要带进考场的知识点与题型留在纸上。',`<div class="heading-stat"><div><b>${total.toString().padStart(2,'0')}</b><span>已放入的内容</span></div><div><b>B5</b><span>176 × 250 mm · 双面</span></div></div>`)+`
  <div class="editor-layout"><aside class="library screen-only"><div class="library-head"><div class="section-heading"><h3>内容资料库</h3><span id="library-count"></span></div><div class="search-wrap"><span>⌕</span><input class="search" id="library-search" placeholder="搜索知识点、题型、题号…" aria-label="搜索资料库" value="${esc(search)}"></div><div class="filter-row">${[['all','全部'],['knowledge','知识点'],['template','题型'],['exercise','第五章'],['audio','音频']].map(([v,t])=>`<button class="filter ${filter===v?'active':''}" data-filter="${v}">${t}</button>`).join('')}</div><select class="chapter-select" id="chapter-filter" aria-label="按章节筛选"><option value="all">所有章节</option>${[0,1,2,3,4,5].map(c=>`<option value="${c}" ${chapter==c?'selected':''}>${c===0?'预备知识':'第'+c+'章'}</option>`).join('')}</select></div><div class="library-list" id="library-list"></div><div class="library-footer">点标题看讲解与原题，点 ＋ 加入选中面。<br>加入的是速记短版，可在纸上继续修改。</div></aside>
- <section class="canvas-area"><div class="canvas-toolbar screen-only"><div class="segmented" aria-label="预览范围">${[['both','双面总览'],['front','正面'],['back','反面']].map(([v,t])=>`<button data-display="${v}" class="${display===v?'active':''}">${t}</button>`).join('')}</div><div class="canvas-actions"><button class="btn" id="undo-btn" ${history.length?'':'disabled'} title="撤销最近一次纸张或掌握状态修改">撤销</button><button class="btn" id="custom-btn">＋ 自定义</button><button class="btn" id="import-btn">导入</button><button class="btn" id="clear-btn">清空当前面</button></div></div><div class="canvas-settings screen-only"><label>分栏<select id="columns-setting">${[1,2,3].map(n=>`<option ${state.settings.columns===n?'selected':''} value="${n}">${n} 栏</option>`).join('')}</select></label><label>字号<select id="font-setting">${[8,9,10,11,12].map(n=>`<option ${state.settings.font===n?'selected':''} value="${n}">${n} pt</option>`).join('')}</select></label><label>边距<select id="margin-setting">${[5,6,8,10,12].map(n=>`<option ${state.settings.margin===n?'selected':''} value="${n}">${n} mm</option>`).join('')}</select></label><span id="target-side">加入到：${activeSide===0?'正面':'反面'}</span></div><div id="paper-stage" class="paper-stage"></div><div class="canvas-footnote screen-only">纸上内容可点击编辑、拖动排序；打印前检查越界提示。实际字号以 100% 打印为准。</div></section></div>`;
+ <section class="canvas-area"><div class="canvas-toolbar screen-only"><div class="segmented" aria-label="预览范围">${[['both','双面总览'],['front','正面'],['back','反面']].map(([v,t])=>`<button data-display="${v}" class="${display===v?'active':''}">${t}</button>`).join('')}</div><div class="canvas-actions"><button class="btn soft" id="pack-all-btn" title="一键载入全书33个知识点的自由密排版">全书 33 知识点</button><button class="btn soft" id="auto-pack-btn" title="切换不规整自由密排并自动平衡正反面，尽量塞进双面B5">智能省空间重排</button><button class="btn" id="undo-btn" ${history.length?'':'disabled'} title="撤销最近一次纸张或掌握状态修改">撤销</button><button class="btn" id="custom-btn">＋ 自定义</button><button class="btn" id="import-btn">导入</button><button class="btn" id="clear-btn">清空当前面</button></div></div><div class="canvas-settings screen-only"><label>排版<select id="layout-setting">${[['columns','标准分栏'],['pack','自由密排（拼图）'],['flow','连续流式（不断块）']].map(([v,t])=>`<option ${(state.settings.layout||'columns')===v?'selected':''} value="${v}">${t}</option>`).join('')}</select></label><label id="columns-wrap" ${(state.settings.layout||'columns')==='pack'?'hidden':''}>分栏<select id="columns-setting">${VALID_COLS.map(n=>`<option ${state.settings.columns===n?'selected':''} value="${n}">${n} 栏</option>`).join('')}</select></label><label>字号<select id="font-setting">${VALID_FONTS.map(n=>`<option ${state.settings.font===n?'selected':''} value="${n}">${n} pt</option>`).join('')}</select></label><label>边距<select id="margin-setting">${VALID_MARGINS.map(n=>`<option ${state.settings.margin===n?'selected':''} value="${n}">${n} mm</option>`).join('')}</select></label><label class="compact-toggle"><input type="checkbox" id="compact-setting" ${state.settings.compact?'checked':''}>紧凑行距</label><span id="target-side">加入到：${activeSide===0?'正面':'反面'}</span></div><div id="paper-stage" class="paper-stage"></div><div class="canvas-footnote screen-only">内容较多时可切“自由密排（不规整拼图）”或点“智能省空间重排”；点任意卡片可单改字号与宽度。实际字号以 100% 打印为准。</div></section></div>`;
  $('#library-search').addEventListener('input',e=>{search=e.target.value;renderLibrary();});$('#chapter-filter').addEventListener('change',e=>{chapter=e.target.value;renderLibrary();});
  $$('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;$$('[data-filter]').forEach(c=>c.classList.toggle('active',c===b));renderLibrary();});
  $$('[data-display]').forEach(b=>b.onclick=()=>{display=b.dataset.display;if(display!=='both')activeSide=display==='front'?0:1;renderPapers();$$('[data-display]').forEach(c=>c.classList.toggle('active',c===b));});
+ $('#layout-setting').onchange=e=>{commit(()=>state.settings.layout=e.target.value);$('#columns-wrap').hidden=state.settings.layout==='pack';renderPapers();};
+ $('#compact-setting').onchange=e=>{commit(()=>state.settings.compact=e.target.checked);renderPapers();};
  for(const [id,key] of [['columns','columns'],['font','font'],['margin','margin']])$('#'+id+'-setting').onchange=e=>{commit(()=>state.settings[key]=Number(e.target.value));renderPapers();};
+ $('#pack-all-btn').onclick=loadAllKnowledgePreset;
+ $('#auto-pack-btn').onclick=autoPackCurrent;
  $('#custom-btn').onclick=()=>editBlock(null);$('#import-btn').onclick=()=>$('#import-file').click();$('#clear-btn').onclick=clearSide;
  $('#undo-btn').onclick=()=>{if(history.length){state=validState(JSON.parse(history.pop()));save();renderEditor();toast('已撤销');}};
  renderLibrary();renderPapers();
 }
 function renderLibrary(){let list=library.filter(k=>(filter==='all'||k.type===filter)&&(chapter==='all'||k.chapter==chapter)&&(!search||[k.title,k.summary,k.compact,k.number&&'第'+k.number+'题'].join(' ').toLowerCase().includes(search.toLowerCase())));$('#library-count').textContent=list.length+' 项';$('#library-list').innerHTML=list.map(k=>`<article class="library-card"><div class="library-meta"><span class="mini-tag ${k.type==='exercise'?'green':''}">${{knowledge:'知识点',template:'题型模板',exercise:'习题五 '+k.number,audio:'音频重点'}[k.type]}</span><span>${k.chapter===0?'预备知识':'第'+k.chapter+'章'}</span></div><button class="library-title" data-detail="${esc(k.id)}">${esc(k.title)}</button><p class="library-summary">${esc(k.summary)}</p><button class="add-btn" data-add="${esc(k.id)}" aria-label="将${esc(k.title)}加入${activeSide===0?'正面':'反面'}" title="加入${activeSide===0?'正面':'反面'}">＋</button></article>`).join('')||'<div class="empty-results">没有匹配的内容。换个关键词，或选择“全部”。</div>';bindContent($('#library-list'));}
 function teachIdForBlock(b){const blocks=window.SHEET_GUIDE?.blocks||[];return blocks.find(x=>x.blockId===b.id||(b.sourceId&&x.sourceId===b.sourceId))?.blockId||'';}
+function autoSpanForBlock(b){
+ if(b.span&&VALID_SPANS.includes(Number(b.span)))return Number(b.span);
+ const visible=String(b.body||'').replace(/\\[a-zA-Z]+/g,'x').replace(/[{}$^_]/g,'');
+ const lines=visible.split('\n'),maxLine=Math.max(0,...lines.map(l=>l.trim().length));
+ if(maxLine<=30&&visible.length<=105)return 4;
+ if(maxLine<=56&&visible.length<=210)return 6;
+ return 8;
+}
+function packPapers(){
+ const s=state.settings;if((s.layout||'columns')!=='pack')return;
+ const pxPerMm=96/25.4,rowUnit=2*pxPerMm,gap=1.1*pxPerMm,spans=[4,6,8,12];
+ $$('.paper.layout-pack').forEach(p=>{
+  const blocks=[...p.querySelectorAll('.paper-block')];
+  if(!blocks.length)return;
+  // 先按精简可见长度给紧凑初始跨度（4=1/3、6=1/2、8=2/3），再用真实渲染公式宽自动升档防截断
+  blocks.forEach(el=>{
+   let sp=Number(el.dataset.initSpan||el.dataset.span||6);
+   el.dataset.initSpan=String(sp);
+   el.dataset.span=String(sp);
+   el.style.gridColumn='span '+sp;el.style.gridRowEnd='auto';
+  });
+  for(let pass=0;pass<3;pass++){
+   let widened=false;
+   blocks.forEach(el=>{
+    if(el.dataset.fixedSpan==='1')return;
+    let sp=Number(el.dataset.span||6),idx=spans.indexOf(sp);
+    if(idx<0||idx>=spans.length-1)return;
+    const r=el.getBoundingClientRect();
+    const wide=[...el.querySelectorAll('.katex-html')].some(k=>k.getBoundingClientRect().right>r.right-.5);
+    if(wide||el.scrollWidth>el.clientWidth+1){
+     sp=spans[idx+1];el.dataset.span=String(sp);el.style.gridColumn='span '+sp;widened=true;
+    }
+   });
+   if(!widened)break;
+  }
+  // 若某行孤立的 8 格旁边缺少 4 格可填补，尽量保持 4/6/8 互补并按未缩放实高分配 2mm 网格行跨度
+  blocks.forEach(el=>{
+   el.style.gridRowEnd='auto';
+   const h=el.scrollHeight;
+   el.style.gridRowEnd='span '+Math.max(2,Math.ceil((h+gap)/rowUnit));
+  });
+ });
+}
+function loadAllKnowledgePreset(){
+ if(!window.B5_ALL_KNOWLEDGE_PRESET){toast('全书33知识点预设尚未加载');return;}
+ if(state.pages.flat().length&&!confirm('载入“全书 33 知识点自由密排版”将替换当前两面内容（可撤销）。建议先“备份方案”。继续载入？'))return;
+ const next=validState(structuredClone(window.B5_ALL_KNOWLEDGE_PRESET));
+ commit(()=>{state.pages=next.pages;state.settings=next.settings;});
+ activeSide=0;display='both';if($('#detail-dialog')?.open)$('#detail-dialog').close();
+ renderEditor();toast('已载入全书 33 个知识点（自由密排，可继续编辑与打印）');
+}
+function autoPackCurrent(){
+ const all=state.pages.flat();
+ if(!all.length){loadAllKnowledgePreset();return;}
+ const weight=b=>Math.max(60,(b.title?.length||0)*2+(b.body?.length||0)+(b.body?.match(/\n/g)||[]).length*24);
+ const total=all.reduce((a,b)=>a+weight(b),0);
+ let acc=0,split=0;
+ for(let i=0;i<all.length;i++){acc+=weight(all[i]);if(acc>=total/2){split=i+1;break;}}
+ if(split<=0||split>=all.length)split=Math.ceil(all.length/2);
+ const tryFonts=[state.settings.font,9,8,7.5,7,6.5].filter((v,i,a)=>VALID_FONTS.includes(v)&&a.indexOf(v)===i);
+ commit(()=>{
+  state.pages=[all.slice(0,split),all.slice(split)];
+  state.settings.layout='pack';state.settings.compact=true;
+  state.settings.margin=Math.min(state.settings.margin,4);
+ });
+ display='both';renderEditor();
+ let fitted=false;
+ for(const f of tryFonts){
+  state.settings.font=f;renderPapers();packPapers();
+  if(!checkOverflow().length){fitted=true;break;}
+ }
+ if(!fitted){
+  state.settings.margin=3;renderPapers();packPapers();
+  fitted=!checkOverflow().length;
+ }
+ if(!fitted){
+  state.settings.layout='flow';state.settings.columns=3;renderPapers();
+  fitted=!checkOverflow().length;
+ }
+ save();renderEditor();
+ toast(fitted?`已智能省空间重排（${state.settings.layout==='pack'?'自由密排':'连续流式'} · ${state.settings.font}pt · ${state.settings.margin}mm，0 越界）`:'已调至最密排版；当前内容仍超容量，请删减少量条目或拆精简');
+}
 function renderPapers(){
  if(view!=='paper')return;
- let s=state.settings;
- $('#paper-stage').innerHTML=state.pages.map((blocks,i)=>`<section class="paper-unit" data-side="${i}" ${display!=='both'&&display!==(i?'back':'front')?'hidden':''} style="--paper-size:${s.font}pt;--cols:${s.columns};--margin:${s.margin}mm"><div class="paper-label screen-only"><button class="side-picker ${activeSide===i?'active':''}" data-select-side="${i}"><i></i>${i?'反面':'正面'} <small>${i?'BACK':'FRONT'}</small></button><small>B5 / ${i+1}</small></div><div class="paper-wrap"><div class="paper ${activeSide===i?'active':''}" id="paper-${i}"><div class="paper-content">${blocks.map(b=>{const tid=teachIdForBlock(b);return `<article class="paper-block" draggable="true" data-block="${esc(b.id)}" data-side="${i}" ${b.size?`style="font-size:${b.size}pt"`:''}><h3>${esc(b.title)}</h3><div class="block-body">${textHTML(b.body)}</div><div class="block-controls screen-only">${tid?`<button data-teach="${esc(tid)}" title="看这段一页纸对应哪几题、怎么套用">教学</button>`:''}<button data-edit="${esc(b.id)}" title="编辑">编辑</button><button data-move="${esc(b.id)}" data-dir="-1" title="前移一项">↑</button><button data-move="${esc(b.id)}" data-dir="1" title="后移一项">↓</button><button data-flip="${esc(b.id)}" title="移到另一面">换面</button><button data-remove="${esc(b.id)}" title="移除此项">×</button></div></article>`;}).join('')}</div>${!blocks.length?`<div class="empty-paper screen-only"><span class="empty-symbol">＋</span><strong>这一面还是空白的</strong><small>从左侧资料库加入，或创建自定义内容</small></div>`:''}</div></div><div class="paper-info screen-only" id="paper-info-${i}"><span>${blocks.length} 项</span><div class="meter"><i style="width:0"></i></div><span class="usage">0% 已使用</span></div></section>`).join('');
+ let s=state.settings,layout=s.layout||'columns',cls=`paper-layout layout-${layout}${s.compact?' compact-density':''}`;
+ $('#paper-stage').innerHTML=state.pages.map((blocks,i)=>`<section class="paper-unit" data-side="${i}" ${display!=='both'&&display!==(i?'back':'front')?'hidden':''} style="--paper-size:${s.font}pt;--cols:${s.columns};--margin:${s.margin}mm"><div class="paper-label screen-only"><button class="side-picker ${activeSide===i?'active':''}" data-select-side="${i}"><i></i>${i?'反面':'正面'} <small>${i?'BACK':'FRONT'}</small></button><small>B5 / ${i+1}</small></div><div class="paper-wrap"><div class="paper ${cls} ${activeSide===i?'active':''}" id="paper-${i}"><div class="paper-content">${blocks.map(b=>{const tid=teachIdForBlock(b),sp=layout==='pack'?autoSpanForBlock(b):0;return `<article class="paper-block" draggable="true" data-block="${esc(b.id)}" data-side="${i}" ${sp?`data-span="${sp}" data-fixed-span="${b.span?1:0}"`:''} style="${b.size?`font-size:${b.size}pt;`:''}${sp?`grid-column:span ${sp};`:''}"><h3>${esc(b.title)}</h3><div class="block-body">${textHTML(b.body)}</div><div class="block-controls screen-only">${tid?`<button data-teach="${esc(tid)}" title="看这段一页纸对应哪几题、怎么套用">教学</button>`:''}<button data-edit="${esc(b.id)}" title="编辑">编辑</button><button data-move="${esc(b.id)}" data-dir="-1" title="前移一项">↑</button><button data-move="${esc(b.id)}" data-dir="1" title="后移一项">↓</button><button data-flip="${esc(b.id)}" title="移到另一面">换面</button><button data-remove="${esc(b.id)}" title="移除此项">×</button></div></article>`;}).join('')}</div>${!blocks.length?`<div class="empty-paper screen-only"><span class="empty-symbol">＋</span><strong>这一面还是空白的</strong><small>从左侧资料库加入，或创建自定义内容</small></div>`:''}</div></div><div class="paper-info screen-only" id="paper-info-${i}"><span>${blocks.length} 项</span><div class="meter"><i style="width:0"></i></div><span class="usage">0% 已使用</span></div></section>`).join('');
  $$('[data-select-side]').forEach(b=>b.onclick=()=>{activeSide=Number(b.dataset.selectSide);renderPapers();renderLibrary();});
  const target=$('#target-side');if(target)target.textContent='加入到：'+(activeSide?'反面':'正面');
  $$('[data-block]').forEach(b=>{b.onclick=e=>{if(!e.target.closest('.block-controls'))editBlock(b.dataset.block);};b.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.dataset.block);e.dataTransfer.effectAllowed='move';};b.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='move';};b.ondrop=e=>{e.preventDefault();e.stopPropagation();reorder(e.dataTransfer.getData('text/plain'),b.dataset.block);};});
@@ -65,15 +156,22 @@ function renderPapers(){
  $$('[data-remove]').forEach(b=>b.onclick=e=>{e.stopPropagation();removeBlock(b.dataset.remove);});
  $$('[data-move]').forEach(b=>b.onclick=e=>{e.stopPropagation();moveBlock(b.dataset.move,Number(b.dataset.dir));});
  $$('[data-flip]').forEach(b=>b.onclick=e=>{e.stopPropagation();let f=findBlock(b.dataset.flip);commit(()=>{let item=removeFromState(b.dataset.flip);state.pages[1-f.side].push(item);});renderPapers();toast('已移到另一面');});
- math($('#paper-stage'));fitPapers();document.fonts?.ready.then(checkOverflow);requestAnimationFrame(checkOverflow);setTimeout(checkOverflow,100);
+ math($('#paper-stage'));fitPapers();packPapers();
+ const settle=()=>{packPapers();checkOverflow();};
+ document.fonts?.ready.then(settle);requestAnimationFrame(settle);setTimeout(settle,120);
  if($('#undo-btn'))$('#undo-btn').disabled=!history.length;
  const b=$('.heading-stat b');if(b)b.textContent=state.pages.flat().length.toString().padStart(2,'0');
 }
 function fitPapers(){let stage=$('#paper-stage');if(!stage)return;let visible=$$('.paper-unit').filter(p=>!p.hidden);let available=stage.clientWidth-46,zoom=Math.max(.18,Math.min(.9,(available-(visible.length-1)*23)/(visible.length*176*96/25.4)));$$('.paper-unit').forEach(p=>p.style.setProperty('--zoom',zoom));}
-function checkOverflow(){let out=[];$$('.paper').forEach(p=>{let side=Number(p.id.slice(-1)),content=p.querySelector('.paper-content'),cr=content.getBoundingClientRect(),zoom=p.getBoundingClientRect().width/(176*96/25.4);if(!zoom)return;let max=0,bad=[];p.querySelectorAll('.paper-block').forEach(b=>{let r=b.getBoundingClientRect(),horizontal=r.right>cr.right+1,vertical=r.bottom>cr.bottom+1; // 同时检查公式/长行子元素的实际边界
+function checkOverflow(){let out=[],layout=state.settings.layout||'columns';$$('.paper').forEach(p=>{let side=Number(p.id.slice(-1)),content=p.querySelector('.paper-content'),cr=content.getBoundingClientRect(),zoom=p.getBoundingClientRect().width/(176*96/25.4);if(!zoom)return;let max=0,area=0,maxBottom=0,bad=[];p.querySelectorAll('.paper-block').forEach(b=>{let r=b.getBoundingClientRect(),horizontal=r.right>cr.right+1,vertical=r.bottom>cr.bottom+1; // 同时检查公式/长行子元素的实际边界
  let formulaBad=[...b.querySelectorAll('.katex-html')].some(k=>k.getBoundingClientRect().right>Math.min(cr.right,r.right)+1);
- if(horizontal||vertical||formulaBad)bad.push(b.dataset.block);let col=Math.max(0,Math.round((r.left-cr.left)/(cr.width/state.settings.columns)));let colHeight=cr.height;max=Math.max(max,col*colHeight+r.bottom-cr.top);});
- let ratio=content.querySelector('.paper-block')?Math.max(1,Math.round(max/(cr.height*state.settings.columns)*100)):0;
+ if(horizontal||vertical||formulaBad)bad.push(b.dataset.block);
+ if(layout==='pack'){area+=r.width*r.height;maxBottom=Math.max(maxBottom,r.bottom-cr.top);}
+ else{let col=Math.max(0,Math.round((r.left-cr.left)/(cr.width/state.settings.columns)));let colHeight=cr.height;max=Math.max(max,col*colHeight+r.bottom-cr.top);}});
+ let ratio=0;
+ if(content.querySelector('.paper-block')){
+  ratio=layout==='pack'?Math.max(1,Math.round(Math.max(area/(cr.width*cr.height),maxBottom/cr.height*.92)*100)):Math.max(1,Math.round(max/(cr.height*state.settings.columns)*100));
+ }
  if(bad.length)out.push({side,ids:bad});let info=$('#paper-info-'+side);if(info){info.classList.toggle('overflow',!!bad.length);info.querySelector('.usage').textContent=bad.length?`${bad.length} 项越界，请调整`:`约 ${Math.min(100,ratio)}% 已使用`;info.querySelector('.meter i').style.width=(bad.length?100:Math.min(100,ratio))+'%';}p.dataset.overflow=bad.length?'true':'false';});return out;}
 function findBlock(id){for(let side=0;side<2;side++){let index=state.pages[side].findIndex(b=>b.id===id);if(index>=0)return {side,index,block:state.pages[side][index]};}return null;}
 function removeFromState(id){let f=findBlock(id);return state.pages[f.side].splice(f.index,1)[0];}
@@ -81,11 +179,11 @@ function removeBlock(id){if(!findBlock(id))return;commit(()=>removeFromState(id)
 function moveBlock(id,d){let f=findBlock(id),j=f.index+d;if(j<0||j>=state.pages[f.side].length)return;commit(()=>{let arr=state.pages[f.side];[arr[f.index],arr[j]]=[arr[j],arr[f.index]];});renderPapers();}
 function reorder(id,target){if(id===target||!findBlock(id)||!findBlock(target))return;commit(()=>{let b=removeFromState(id),t=findBlock(target);state.pages[t.side].splice(t.index,0,b);});renderPapers();}
 function clearSide(){if(!state.pages[activeSide].length){toast('当前面已经是空白');return;}if(confirm(`清空${activeSide?'反面':'正面'}上的 ${state.pages[activeSide].length} 项内容？可用“撤销”恢复。`)){commit(()=>state.pages[activeSide]=[]);renderPapers();}}
-function editBlock(id){let f=id?findBlock(id):null;editId=id;$('#edit-title').value=f?.block.title||'';$('#edit-body').value=f?.block.body||'';$('#edit-side').value=f?.side??activeSide;$('#edit-size').value=f?.block.size||0;$('#delete-block').hidden=!f;updateEditPreview();$('#edit-dialog').showModal();}
+function editBlock(id){let f=id?findBlock(id):null;editId=id;$('#edit-title').value=f?.block.title||'';$('#edit-body').value=f?.block.body||'';$('#edit-side').value=f?.side??activeSide;$('#edit-size').value=f?.block.size||0;if($('#edit-span'))$('#edit-span').value=f?.block.span||0;$('#delete-block').hidden=!f;updateEditPreview();$('#edit-dialog').showModal();}
 function updateEditPreview(){$('#edit-preview').innerHTML=textHTML($('#edit-body').value)||'公式预览';math($('#edit-preview'));}
 $('#edit-body').addEventListener('input',updateEditPreview);
-$('#block-form').onsubmit=e=>{e.preventDefault();let title=$('#edit-title').value.trim(),body=$('#edit-body').value.trim();if(!title||!body)return;let side=Number($('#edit-side').value),size=Number($('#edit-size').value);commit(()=>{if(editId){let old=findBlock(editId),b=removeFromState(editId);Object.assign(b,{title,body,size});if(old.side===side)state.pages[side].splice(old.index,0,b);else state.pages[side].push(b);
- }else state.pages[side].push({id:uid(),title,body,size,sourceId:'custom'});});$('#edit-dialog').close();activeSide=side;if(view==='paper')renderPapers();toast('已保存到'+(side?'反面':'正面'));};
+$('#block-form').onsubmit=e=>{e.preventDefault();let title=$('#edit-title').value.trim(),body=$('#edit-body').value.trim();if(!title||!body)return;let side=Number($('#edit-side').value),size=Number($('#edit-size').value),span=Number($('#edit-span')?.value||0);commit(()=>{if(editId){let old=findBlock(editId),b=removeFromState(editId);Object.assign(b,{title,body,size});if(span)b.span=span;else delete b.span;if(old.side===side)state.pages[side].splice(old.index,0,b);else state.pages[side].push(b);
+ }else{const item={id:uid(),title,body,size,sourceId:'custom'};if(span)item.span=span;state.pages[side].push(item);}});$('#edit-dialog').close();activeSide=side;if(view==='paper')renderPapers();toast('已保存到'+(side?'反面':'正面'));};
 $('#delete-block').onclick=()=>{if(editId){removeBlock(editId);$('#edit-dialog').close();}};
 function bindContent(root){root.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>showItem(b.dataset.detail));root.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addItem(b.dataset.add));root.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>showLesson(Number(b.dataset.lesson)));root.querySelectorAll('[data-question]').forEach(b=>b.onclick=()=>showQuestion(b.dataset.question));root.querySelectorAll('[data-audio-filter]').forEach(b=>b.onclick=()=>window.reviewStudio.openAudioBank(b.dataset.audioFilter));root.querySelectorAll('[data-audio-start]').forEach(b=>b.onclick=()=>window.reviewStudio.startAudioQuiz(b.dataset.audioStart==='P0'?'P0':null,null,Number($('#practice-minutes')?.value||120)));root.querySelectorAll('[data-audio-module-quiz]').forEach(b=>b.onclick=()=>window.reviewStudio.startAudioQuiz(null,b.dataset.audioModuleQuiz));root.querySelectorAll('[data-open-teach]').forEach(b=>b.onclick=()=>window.reviewStudio?.openTeach(b.dataset.openTeach,b.dataset.teachCase||null));}
 function modal(html){$('#detail-content').innerHTML=html;math($('#detail-content'));bindContent($('#detail-content'));$('#detail-dialog').showModal();$('#detail-dialog').scrollTop=0;}
@@ -171,21 +269,21 @@ function bindTranscript(){
 function formatTime(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
 function showHelp(){modal(`<div class="eyebrow">快速上手 · 考前四步与打印</div><h2>这个复习网站怎么用？</h2><div class="article-body"><div class="article-heading">推荐考前四步复习路线</div><ol class="steps"><li><b>先看「一页纸教学」（16 格逐题示范）</b>：按正面 01–08 格 → 反面 09–16 格顺序看。先记绿色「考场翻页信号」，再点「遮住代入演算自测」模拟开卷查纸做题，学完直接点「用这一格自测这 N 题」。</li><li><b>按录音权重刷透 P0 必刷原题</b>：在「考前重点突击」或「练习与模考」先刷 <b>🎙️ 录音 P0 必刷核心专项（25 题）</b>；卡壳时在「题目驱动」点顶部录音定位或「📄 一页纸第 XX 格」双向跳转。</li><li><b>限时模拟整卷</b>：在「练习与模考」选 120 分钟模考 2024/2025（加练 2022/2023），作答中可点「打开 B5 速查」练查纸速度；交卷自评后用「自评待复习题」二刷错题。</li><li><b>定稿并打印双面一页纸</b>：进「双面 B5」→「真题重点预排版」载入 16 格可编辑方案（悬停卡片可点「教学」复查用法），或直接下载 <b>A4 考场预备纸 PDF</b>。</li></ol><div class="article-heading">打印、存档与搜索提示</div><ol class="steps"><li>打印务必选 <b>100% 实际大小、关闭页眉页脚、双面长边翻转</b>（B5 选 <b>ISO B5 176×250 mm</b>，勿选 JIS B5；A4 选 <b>ISO A4 210×297 mm</b>）。越界时先调整排版再打印。</li><li>「音频重点」含 16 条时间戳要点与 <b>39 分 18 秒全程校对文字稿</b>（支持搜关键词、切换 941 段原始机转）；「作业原文与核对」汇总 <b>38 条原解答勘误</b>。</li><li>右上角全局搜索可一次搜 <b>知识点 + 一页纸 16 格 + 全部 193 道题</b>；离线使用无需 AI，配置 AI Key 仅保留在当前会话。</li><li>笔记、掌握进度与草稿保存在本机浏览器，清缓存或换设备前请点 <b>「备份方案」</b> 导出 JSON，换设备后点「导入」恢复。</li></ol><div class="notice warning">历史卷面写的是“一张专用的 A4 开卷考试预备纸”；网站同时提供 B5 与 A4 双面 PDF，本次是否必须使用专用纸仍以教师通知为准。</div><div class="article-actions"><button class="btn primary" id="help-goto-teach">马上进入「一页纸教学」</button><button class="btn" id="help-goto-sprint">去刷录音 P0 必刷题</button><a class="btn" href="https://github.com/gengmj/stochastic-review-site" target="_blank" rel="noopener">查看 GitHub 仓库教程</a></div></div>`);$('#help-goto-teach').onclick=()=>{$('#detail-dialog').close();window.reviewStudio?.openTeach();};$('#help-goto-sprint').onclick=()=>{$('#detail-dialog').close();setView('sprint');};}
 function download(name,body,type='application/json'){if(window.studyNative?.isAndroid){window.studyNative.saveText(name,body,type);return;}let url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function showPreset(){modal(`<div class="eyebrow">2020–2025 考点题型 · 16个可编辑模块</div><h2>最基本的一页纸 · 正反两面</h2><div class="article-body"><p><b>正面：</b>预备概率与条件期望、特征函数与正态、数字特征、维纳与滑窗、泊松计数与等待、分流混合与随机电报。</p><p><b>反面：</b>均方收敛与微积分、平稳遍历、随机三角大题、功率谱、马氏建模与压轴五步、六条正误陷阱。</p><p>B5：176×250 mm，10 pt、双栏、6 mm边距。A4：210×297 mm，10 pt、双栏、8 mm边距；历史卷面指定A4预备纸。2020–2021为课件摘题，频次按年份去重。</p><p>载入后可逐项编辑、增删和换面；替换现有纸张前确认，可撤销，并保留掌握标记。</p></div><div class="article-actions"><button class="btn primary" id="load-preset">载入并继续编辑</button><button class="btn soft" id="preset-teach">先学怎么用这16格（一页纸教学）</button><a class="btn" href="content/exam-core-b5.pdf" target="_blank" rel="noopener">B5 打印 PDF</a><a class="btn" href="content/exam-core-a4.pdf" target="_blank" rel="noopener">A4 考场预备纸 PDF</a><a class="btn" href="content/exam-core-b5.json" download="随机过程_双面B5_真题重点_可编辑.json">下载可编辑 JSON</a></div>`);$('#preset-teach').onclick=()=>{$('#detail-dialog').close();window.reviewStudio?.openTeach();};$('#load-preset').onclick=()=>{if(state.pages.flat().length&&!confirm('载入将替换当前两面的内容（可撤销）。需要保留当前方案时，请先点击“备份方案”。继续载入？'))return;const next=validState(structuredClone(window.B5_PRESET));commit(()=>{state.pages=next.pages;state.settings=next.settings;});activeSide=0;display='both';$('#detail-dialog').close();setView('paper');toast('已载入最基本的一页纸，可点击任一内容继续修改');};}
+function showPreset(){modal(`<div class="eyebrow">双面一页纸 · 两套可编辑预排版</div><h2>按需选用：16 格考点版 / 33 知识点满页密排版</h2><div class="article-body"><div class="article-heading">方案一：最基本的一页纸（16 格 · 10pt 宽松易读）</div><p><b>正面：</b>预备概率与条件期望、特征函数与正态、数字特征、维纳与滑窗、泊松计数与等待、分流混合与随机电报。<br><b>反面：</b>均方收敛与微积分、平稳遍历、随机三角大题、功率谱、马氏建模与压轴五步、六条正误陷阱。</p><p>B5（176×250 mm，10 pt、双栏、6 mm边距）与 A4（210×297 mm，10 pt、双栏、8 mm边距）两版可选。</p><div class="article-actions" style="margin-top:10px;padding-top:12px"><button class="btn primary" id="load-preset">载入并继续编辑</button><button class="btn soft" id="preset-teach">先学怎么用这16格（一页纸教学）</button><a class="btn" href="content/exam-core-b5.pdf" target="_blank" rel="noopener">B5 打印 PDF</a><a class="btn" href="content/exam-core-a4.pdf" target="_blank" rel="noopener">A4 考场预备纸 PDF</a><a class="btn" href="content/exam-core-b5.json" download="随机过程_双面B5_真题重点_可编辑.json">下载可编辑 JSON</a></div><div class="article-heading">方案二：全书 33 知识点 · 自由密排满页版（不规整拼图）</div><p>覆盖全书 <b>第 0–5 章全部 33 个知识点</b>，采用 12 轨不规整自由密排（短卡 1/3 宽、中卡 1/2 宽、宽公式 2/3 或整行）＋紧凑行距，把原本放不下的全部知识点完整塞进一张双面 B5，0 越界、仍可逐卡编辑和手动调宽。</p><div class="article-actions" style="margin-top:10px;padding-top:12px"><button class="btn primary" id="load-all-preset">载入全部 33 知识点（密排）</button><a class="btn" href="content/all-knowledge-b5.pdf" target="_blank" rel="noopener">全书 33 知识点 B5 PDF</a><a class="btn" href="content/all-knowledge-b5.json" download="随机过程_全书33知识点_密排B5_可编辑.json">下载 33 知识点 JSON</a></div></div>`);$('#preset-teach').onclick=()=>{$('#detail-dialog').close();window.reviewStudio?.openTeach();};$('#load-all-preset').onclick=loadAllKnowledgePreset;$('#load-preset').onclick=()=>{if(state.pages.flat().length&&!confirm('载入将替换当前两面的内容（可撤销）。需要保留当前方案时，请先点击“备份方案”。继续载入？'))return;const next=validState(structuredClone(window.B5_PRESET));commit(()=>{state.pages=next.pages;state.settings=next.settings;});activeSide=0;display='both';$('#detail-dialog').close();setView('paper');toast('已载入最基本的一页纸，可点击任一内容继续修改');};}
 $('#preset-btn').onclick=showPreset;
 window.b5Editor={snapshot:()=>structuredClone(state),showPreset,
  applyDraft(draft){const next=validState(structuredClone(draft));commit(()=>{state.pages=next.pages;state.settings=next.settings;});activeSide=0;display='both';if(window.reviewStudio?.openPaper)window.reviewStudio.openPaper();else setView('paper');}
 };
 $('#export-btn').onclick=()=>download('随机过程_B5双面备份_'+new Date().toLocaleDateString('sv-SE')+'.json',JSON.stringify(state,null,2));
 $('#import-file').onchange=async e=>{let file=e.target.files[0];e.target.value='';if(!file)return;try{if(file.size>2e6)throw Error('备份文件过大（上限2MB）');let next=validState(JSON.parse(await file.text()));if(state.pages.flat().length&&!confirm('导入将替换当前两面的内容和掌握标记。当前方案已备份了吗？（仍可撤销）'))return;commit(()=>state=next);setView('paper');toast('已导入，内容仍可编辑');}catch(err){toast('无法导入：'+err.message);}};
-$('#print-btn').onclick=async()=>{if(view!=='paper')setView('paper');let old=display;display='both';renderEditor();await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));let overflow=checkOverflow();if(overflow.length){modal(`<h2>先调整越界内容</h2><div class="notice warning">${overflow.map(o=>(o.side?'反面':'正面')+'有 '+o.ids.length+' 项超出可打印范围').join('；')}。当前不会打印，以免截掉公式或自动缩小纸张。</div><p class="article-body">请减少内容、改成更多分栏，或调整字号与边距。长公式可以在编辑窗口分行。调整后再点击打印。</p>`);return;}window.print();};
+$('#print-btn').onclick=async()=>{if(view!=='paper')setView('paper');let old=display;display='both';renderEditor();await document.fonts.ready;packPapers();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));packPapers();let overflow=checkOverflow();if(overflow.length){modal(`<h2>先调整越界内容</h2><div class="notice warning">${overflow.map(o=>(o.side?'反面':'正面')+'有 '+o.ids.length+' 项超出可打印范围').join('；')}。当前不会打印，以免截掉公式或自动缩小纸张。</div><p class="article-body">你可以直接点击工具栏的 <b>「智能省空间重排」</b> 切换为不规整自由密排＋紧凑行距，或者减少内容、调小字号/边距后再打印。</p>`);return;}window.print();};
 $('#help-btn').onclick=showHelp;
 $$('.dialog-close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
 $$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 window.addEventListener('resize',()=>{fitPapers();requestAnimationFrame(checkOverflow);});
 window.addEventListener('hashchange',()=>{let v=location.hash.slice(1);if(v!==view)setView(v);});
-window.addEventListener('beforeprint',()=>{if(view!=='paper')setView('paper');});
+window.addEventListener('beforeprint',()=>{if(view!=='paper')setView('paper');packPapers();});
 if(!document.body.classList.contains('reference-layout')){
  setView(location.hash.slice(1)||'paper');
  if(new URLSearchParams(location.search).get('preset')==='exam-core')showPreset();
